@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Baracter: How a Language Model Gets Made | Finley Robotics Initiative</title>
+<meta name="description" content="How Dr. Finley built a small language model from scratch on a laptop, step by step, with real examples, results from seven training rounds, and a free tutorial anyone can run.">
+<meta name="theme-color" content="#F2EDE4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,30..100;1,9..144,300..600,30..100&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.pb{--bg:#F2EDE4;--ink:#1d1b18;--muted:#5d574e;--accent:#b4532a;--code-bg:#1f1d1a;--code-ink:#efe9dd;--tip-bg:#fffaf1;--line:#d9d0c1;--chip:#e6dfd2}
+.pb *{box-sizing:border-box}
+
+.pb{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+.pb .wrap{max-width:1080px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px}
+.pb header.top{max-width:1080px;margin:0 auto;padding:40px 16px 8px}
+.pb .kicker{font:500 .8rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.pb h1,.pb h2,.pb h3{font-family:Fraunces,serif;font-weight:600;line-height:1.15}
+.pb h1{font-size:2.4rem;margin:.3rem 0 .6rem}
+.pb h2{font-size:1.6rem;margin:0 0 .7rem}
+.pb h3{font-size:1.2rem;margin:1.8rem 0 .4rem}
+.pb .lede{max-width:680px;color:var(--muted);margin:0 0 1rem}
+.pb nav.menu{position:sticky;top:24px;align-self:start;padding-top:24px}
+.pb nav.menu .kicker{display:block;margin-bottom:.8rem}
+.pb nav.menu ol{list-style:none;margin:0;padding:0;display:grid;gap:.15rem;font:500 .85rem "JetBrains Mono",monospace}
+.pb nav.menu a{display:block;padding:.35rem .6rem;border-radius:6px;color:var(--ink);text-decoration:none;border-left:2px solid transparent}
+.pb nav.menu a:hover{background:var(--chip)}
+.pb nav.menu a.active{border-left-color:var(--accent);color:var(--accent);background:var(--chip)}
+.pb nav.menu .soon{color:var(--muted);font-weight:400}
+.pb main{padding:24px 0 100px;min-width:0}
+.pb section{padding:8px 0 40px;border-bottom:1px solid var(--line);margin-bottom:40px}
+.pb section:last-of-type{border-bottom:0}
+.pb .num{font:500 .8rem "JetBrains Mono",monospace;color:var(--accent);letter-spacing:.06em}
+.pb .note{border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1rem;color:var(--muted);font-size:.95rem;margin:1rem 0}
+.pb .status{display:inline-block;font:500 .72rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--muted);vertical-align:middle;margin-left:.5rem}
+.pb ol.steps{padding-left:1.3rem}
+.pb ol.steps li{margin:.55rem 0}
+.pb ul.plan{padding-left:1.2rem;color:var(--muted)}
+.pb code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:var(--chip);padding:1px 5px;border-radius:4px}
+.pb pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:20px 22px;overflow-x:auto;font:15px/1.9 "JetBrains Mono",monospace;margin:1rem 0}
+.pb pre code{background:none;padding:0;font-size:1em}
+.pb pre{position:relative}
+.pb .copy{position:absolute;top:8px;right:8px;font:500 .72rem "JetBrains Mono",monospace;background:#3a352f;color:var(--code-ink);border:1px solid #5a534a;border-radius:6px;padding:3px 9px;cursor:pointer}
+.pb .copy:hover{background:#4a443c}
+.pb .t{border-bottom:1px dashed #c9a27f;cursor:help;outline:none;border-radius:3px}
+.pb .t:hover,.pb .t:focus,.pb .t.open{background:#3a352f;border-bottom-color:#f0b48a}
+.pb .tip{position:fixed;z-index:20;max-width:320px;background:var(--tip-bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:14.5px/1.5 "IBM Plex Sans",sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.18);display:none}
+.pb .tip b{display:block;font-family:"JetBrains Mono",monospace;font-weight:500;color:var(--accent);margin-bottom:2px}
+.pb .hint{font-size:.9rem;color:var(--muted)}
+.pb details{margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem}
+.pb summary{cursor:pointer;font-weight:600}
+.pb ol.lines{padding-left:1.2rem}
+.pb ol.lines li{margin:.45rem 0}
+.pb ul.need,.pb ol.steps ul{padding-left:1.2rem}
+.pb ul.need li{margin:.5rem 0}
+.pb dl.glossary{display:grid;grid-template-columns:max-content 1fr;gap:.45rem 1.2rem;margin:1rem 0}
+.pb dl.glossary dt{font-weight:600}
+.pb dl.glossary dd{margin:0}
+@media (max-width:560px){.pb dl.glossary{grid-template-columns:1fr;gap:.1rem}
+.pb dl.glossary dd{margin-bottom:.6rem}}
+.pb .os-tabs{display:flex;gap:.4rem;margin:.6rem 0 .5rem}
+.pb .os-tab{font:500 .8rem "JetBrains Mono",monospace;padding:.3rem .8rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.pb .os-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.pb .os-panel{margin-bottom:.3rem}
+.pb table.keys{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.95rem}
+.pb table.keys th,.pb table.keys td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+.pb table.keys{table-layout:fixed}
+.pb table.keys td{overflow-wrap:anywhere}
+.pb table.keys th{font:500 .78rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.pb .top-link{font:500 .8rem "JetBrains Mono",monospace;color:var(--muted);text-decoration:none}
+.pb .top-link:hover{color:var(--accent)}
+@media (max-width:860px){.pb .wrap{grid-template-columns:1fr;gap:0}
+.pb nav.menu{position:sticky;top:0;z-index:15;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);min-width:0;max-width:100%}
+.pb .wrap{grid-template-columns:minmax(0,1fr)}
+.pb nav.menu .kicker{display:none}
+.pb nav.menu ol{display:flex;gap:.3rem;overflow-x:auto;white-space:nowrap;padding-bottom:4px}
+.pb nav.menu a{border-left:0;border-bottom:2px solid transparent;padding:.35rem .55rem}
+.pb nav.menu a.active{border-bottom-color:var(--accent)}
+.pb h1{font-size:1.9rem}}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+.pb{background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+.pb nav.menu{top:96px}
+.pb h1,.pb h2,.pb h3{color:var(--ink)}
+.pb .lede{max-width:680px}
+.pb ol.steps,.pb ul.need{display:block}
+.pb ol.steps li,.pb ul.need li{min-width:0;max-width:100%}
+.pb pre{max-width:100%;box-sizing:border-box}
+@media (max-width:860px){.pb nav.menu{top:65px}}
+
+
+.pb blockquote.sample{margin:1rem 0;padding:14px 18px;background:var(--code-bg);color:var(--code-ink);border-radius:10px;font:15px/1.7 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.pb blockquote.sample .p{font-weight:600;color:#f0b48a}
+.pb .fig{margin:1rem 0}
+.pb .fig img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pb p.pieces code{font-size:1rem;margin-right:.25rem;display:inline-block;margin-bottom:.3rem}
+.pb table.facts th{font:600 .95rem "IBM Plex Sans",sans-serif;text-transform:none;letter-spacing:0;color:var(--ink)}
+.pb .table-scroll{overflow-x:auto;max-width:100%}
+.pb table.results{min-width:640px}
+.pb .samples{display:grid;gap:14px}
+.pb .card{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#fbf8f2}
+.pb .card .round{font:500 .78rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.pb .card blockquote.sample{margin:.5rem 0}
+.pb .card .why{margin:0;color:var(--muted);font-size:.95rem}
+.pb ul.sources{padding-left:1.2rem}
+.pb ul.sources li{margin:.45rem 0;overflow-wrap:anywhere}
+.pb figure.chart{margin:1.2rem 0 1.6rem}
+.pb figure.chart figcaption{margin-bottom:.5rem}
+.pb .chart-box svg{width:100%;height:auto;display:block}
+.pb .chart-box .bar{fill:var(--accent)}
+.pb .chart-box .bar.p2{fill:#2f5d8a}
+.pb .chart-box .divider{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.pb .legend{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.9rem;color:var(--muted);margin:.2rem 0 .4rem}
+.pb .legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pb .legend .sw.p1{background:var(--accent)}
+.pb .legend .sw.p2{background:#2f5d8a}
+.pb .card.p2 .round{color:#2f5d8a}
+.pb .chart-box .bar:hover{opacity:.85}
+.pb .chart-box text{font-family:"IBM Plex Sans",sans-serif;fill:var(--ink)}
+.pb .chart-box .sub{fill:var(--muted);font-size:11px}
+.pb .chart-box .grid{stroke:var(--line);stroke-width:1}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav-row">
+    <a class="brand" href="index.html"><span>Finley Robotics</span><span class="brand-mark">A2R</span></a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle menu"><span></span></button>
+    <ul id="primary-nav" class="nav-list">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="mission.html">Mission</a></li>
+      <li><a href="scholarship.html">Scholarship</a></li>
+      <li><a href="talks.html">Talks</a></li>
+      <li><a href="reachy.html">Reachy Mini</a></li>
+      <li><a href="showcase.html">Showcase</a></li>
+      <li><a href="donors.html">Donors</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main" class="pb">
+<header class="top">
+  <span class="kicker">Project · How AI is made</span>
+  <h1>Project Baracter: How a Language Model Gets Made</h1>
+  <p class="lede">Dr. Finley built a small language model from scratch on his laptop, with Claude as a guide, to see each stage of how programs like ChatGPT and Claude are made. This page walks through every step with real examples from the project. No programming or math background is needed.</p>
+</header>
+
+<div class="wrap">
+<nav class="menu" aria-label="On this page">
+  <span class="kicker">On this page</span>
+  <ol>
+    <li><a href="#name">00 The name</a></li>
+    <li><a href="#overview">01 The five steps</a></li>
+    <li><a href="#collect">02 Collect and clean</a></li>
+    <li><a href="#tokens">03 Text into numbers</a></li>
+    <li><a href="#network">04 The network</a></li>
+    <li><a href="#train">05 Training</a></li>
+    <li><a href="#generate">06 Writing and testing</a></li>
+    <li><a href="#results">07 Results: two parts</a></li>
+    <li><a href="#findings">08 What it showed</a></li>
+    <li><a href="#try">09 Try it yourself</a></li>
+    <li><a href="#glossary">10 Glossary and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<p class="note">Every number and every sample of the model's writing on this page comes from the project's own logs. The writing samples are shown exactly as the model produced them, misspellings included.</p>
+
+<section id="name">
+  <span class="num">00</span>
+  <h2>A model that invented an author</h2>
+  <p>Given the start of a sentence, "Critical thinking is," one version of the model finished it this way:</p>
+  <blockquote class="sample"><span class="p">Critical thinking is</span> the rational question (Baracter, 1986).</blockquote>
+  <p>No author named Baracter appears anywhere in the text the model was trained on. The model had seen hundreds of citations, each with a name, a comma, a year, and parentheses, and it learned to produce that pattern. It has no way to check whether a source exists. Large commercial AI models invent references in the same way. This one is small enough that the cause can be traced, and the project is named after the author it made up.</p>
+  <p>A <span class="t" tabindex="0" data-k="language model" data-tip="A program that predicts the next piece of text.">language model</span> does one thing: it predicts the next piece of text. Everything it knows comes from the text it was given. The rest of this page shows how that works, one step at a time.</p>
+  <a class="top-link" href="#">Back to top ↑</a>
+</section>
+
+<section id="overview">
+  <span class="num">01</span>
+  <h2>The five steps</h2>
+  <figure class="fig">
+    <a href="assets/images/baracter-pipeline.png"><img src="assets/images/baracter-pipeline.png" width="3200" height="1800" loading="lazy" alt="Diagram of the five steps used to build Project Baracter: collecting writing from personal folders, cleaning it, splitting it into 2,048 word pieces, training an 11.5-million-weight model, and generating text. Tested on writing it never trained on, the model improved from choosing among about 72 options per guess to about 43."></a>
+    <figcaption class="hint">The diagram shows Part 1, built only from text on Dr. Finley's computer (best score 43 on a single run). Part 2, which added Wikipedia, is in section 07. Tap the diagram to open it full size.</figcaption>
+  </figure>
+  <h3>The model at a glance</h3>
+  <dl class="glossary facts">
+    <dt>Built by</dt><dd>Dr. Reginald V. Finley Sr., with Claude (Anthropic) as a guide</dd>
+    <dt>Type</dt><dd>GPT-style transformer, written from scratch in Python with PyTorch</dd>
+    <dt>Size</dt><dd>11,532,288 <span class="t" tabindex="0" data-k="weight" data-tip="One adjustable number inside the model. Training changes the weights.">weights</span> (adjustable numbers)</dd>
+    <dt>Vocabulary</dt><dd>2,048 word pieces, built from the training text itself</dd>
+    <dt>Memory span</dt><dd>Looks back up to 256 word pieces, about 800 characters</dd>
+    <dt>Layers</dt><dd>6 blocks, each with 6 attention heads</dd>
+    <dt>Hardware</dt><dd>Dr. Finley's laptop, with an NVIDIA RTX 2060 graphics card</dd>
+    <dt>Training time</dt><dd>About 4 to 5 minutes for a 3,000-lesson run; 36 minutes for the 24,000-lesson Wikipedia round</dd>
+    <dt>Largest training set</dt><dd>About 196 million word pieces (Round F, mostly Wikipedia)</dd>
+  </dl>
+  <p><strong>For scale:</strong> GPT-2 small, released in 2019, had 124 million weights. GPT-3 trained on about 300 billion word pieces, roughly 1,500 times more text than Baracter's largest round. Today's large models have hundreds of billions of weights.</p>
+  <p class="hint">The model was built to learn how the process works. It and its training text stay private. The code is public, set up to run on free books, in section 09.</p>
+  <a class="top-link" href="#">Back to top ↑</a>
+</section>
+
+<section id="collect">
+  <span class="num">02</span>
+  <h2>Collect the text, then clean it</h2>
+  <p>We will follow one sentence through every step: <strong>"The heart pumps blood through the body."</strong></p>
+  <h3>Where the text came from</h3>
+  <p>All of it came from folders on Dr. Finley's computer. It is his own writing plus course materials and textbooks from his degree programs:</p>
+  <ul class="need">
+    <li>His graduate and undergraduate papers from eight programs, including his doctoral thesis from UNISA</li>
+    <li>63 of his LinkedIn articles (35 written before 2023, and 28 from 2023 onward that he edited by hand first)</li>
+    <li>2,980 of his Facebook posts</li>
+    <li>Course readings, instructor slides, and classmates' papers from those programs</li>
+    <li>Two full textbooks: <cite>Microbiology Demystified</cite> (McGraw-Hill) and <cite>Teaching About Evolution and the Nature of Science</cite> (National Academy of Sciences)</li>
+  </ul>
+  <p>That was all of the training text in Part 1 of the project. In Part 2, he added WikiText-103, a public research collection of 28,475 Wikipedia articles (Merity et al., 2016), to see what a much larger pile of general English would do. Section 07 compares the two parts.</p>
+  <p>Email addresses and phone numbers were replaced with placeholders, so the model cannot repeat them. Student work was left out.</p>
+
+  <h3>Step 1: Pull out the words</h3>
+  <p>Word files, PDFs, and slide decks store their words inside formatting code. A script opens each file and keeps only the words. It skips files under 400 characters, and it drops near-duplicate drafts by comparing overlapping 8-word chunks, so a paper saved five times is read once.</p>
+
+  <h3>Step 2: Clean it</h3>
+  <p>The cleaning rules were added one at a time. Each was added after the model started copying a specific kind of junk:</p>
+  <ul class="need">
+    <li><strong>Web addresses and reference lists</strong>, after the model started writing web addresses.</li>
+    <li><strong>Slide leftovers</strong>: picture file names, figure captions, slide numbers, and the dotted lines in tables of contents.</li>
+    <li><strong>Two-column PDFs</strong>, read one column at a time. The first version read straight across the page and glued together sentences from two different paragraphs.</li>
+  </ul>
+  <p class="note">Whatever is left in the text, the model learns to write. Section 07 shows each kind of junk turning up in its output.</p>
+  <a class="top-link" href="#">Back to top ↑</a>
+</section>
+
+<section id="tokens">
+  <span class="num">03</span>
+  <h2>Turn text into numbers</h2>
+  <p>Here is how Baracter's vocabulary splits "The cell membrane":</p>
+  <p class="pieces"><code>The</code> <code>cell</code> <code>mem</code> <code>b</code> <code>r</code> <code>ane</code></p>
+  <p>"Cell" appeared often enough in the training text to become a single piece. "Membrane" appeared less often, so it is built from four smaller pieces. Each piece has an ID number, and the model only ever sees those numbers. Computers only do arithmetic, so this step comes before anything else.</p>
+  <p>The pieces, called <span class="t" tabindex="0" data-k="token" data-tip="The unit the model reads and writes: a whole word, part of a word, or punctuation.">tokens</span>, were built from the training text itself:</p>
+  <ol class="steps">
+    <li>Start with single letters and symbols.</li>
+    <li>Find the most common pair of neighbors in all the text, such as "t" followed by "h", and glue it into a new piece, "th".</li>
+    <li>Repeat. "th" plus "e" becomes "the". Common words end up as single pieces.</li>
+    <li>Stop at 2,048 pieces.</li>
+  </ol>
+  <p>This method is called Byte Pair Encoding. It produced one side effect: Dr. Finley's own writing contains no em dashes, so the em dash never became a piece, and this model cannot write one.</p>
+  <a class="top-link" href="#">Back to top ↑</a>
+</section>
+
+<section id="network">
+  <span class="num">04</span>
+  <h2>Build the network</h2>
+  <p>Before training, every one of the 11.5 million weights is a random number. Asked to continue "Critical thinking is," the untrained model wrote:</p>
+  <blockquote class="sample"><span class="p">Critical thinking is</span> sh correl your shumm first±ool assignysis ways bestcept ask provide...</blockquote>
+  <p>Those are real pieces from the vocabulary, picked at random. Training turns that noise into sentences.</p>
+  <h3>What happens to one word inside</h3>
+  <p>Follow " pumps" in "The heart pumps":</p>
+  <ol class="steps">
+    <li><strong>Embedding.</strong> The model looks up 384 numbers that describe " pumps." After training, words used in similar ways, such as " heart" and " lung," end up with similar numbers.</li>
+    <li><strong>Position.</strong> It adds numbers for where the word sits, since "dog bites man" and "man bites dog" use the same words.</li>
+    <li><strong><span class="t" tabindex="0" data-k="attention" data-tip="The part of the model that decides which earlier words help predict the next one.">Attention</span>.</strong> " pumps" looks back at the earlier words to work out which ones help predict what comes next. It can learn to focus on " heart." It looks only backward, because when the model writes, later words do not exist yet.</li>
+    <li><strong>Repeat.</strong> Six stacked blocks refine the result.</li>
+    <li><strong>Output.</strong> The model gives a score to each of its 2,048 pieces. The highest scores are its likeliest next pieces.</li>
+  </ol>
+  <a class="top-link" href="#">Back to top ↑</a>
+</section>
+
+<section id="train">
+  <span class="num">05</span>
+  <h2>Training</h2>
+  <p>One lesson looks like this. The model reads "The heart pumps" and gives every one of its 2,048 pieces a probability of coming next. If it gives the real answer, " blood," a low probability, its <span class="t" tabindex="0" data-k="loss" data-tip="A score for how wrong the model's guesses were. Lower is better.">loss</span> is high. The model then works out which direction each weight should move to make " blood" more likely, and moves every weight a small step that way.</p>
+  <ol class="steps">
+    <li>Take 32 random stretches of text, 256 pieces each.</li>
+    <li>At every position, guess the next piece.</li>
+    <li>Measure the loss.</li>
+    <li>Work backward through the network to find which way each weight should move. This is called backpropagation.</li>
+    <li>Move every weight a small step that way. The rule that does this is called the optimizer.</li>
+  </ol>
+  <p>Most training runs repeat this 3,000 times.</p>
+  <h3>Two-stage training: read widely, then specialize</h3>
+  <p>In Round G, training started from the finished Round F model, which had already read about 196 million word pieces, mostly Wikipedia. It then trained for 2,000 more lessons on Dr. Finley's text alone, with smaller nudges so it would adjust what it already knew and keep most of it. That took under three minutes.</p>
+  <p>The first stage is called <span class="t" tabindex="0" data-k="pretraining" data-tip="Training a model from random weights on a large, general collection of text.">pretraining</span>, and the second is called <span class="t" tabindex="0" data-k="fine-tuning" data-tip="Further training of an already-trained model on a smaller, targeted collection of text.">fine-tuning</span>. Large models such as ChatGPT and Claude are built in the same order: pretraining on a very large collection of general text, then further training for specific purposes.</p>
+  <h3>The held-back test</h3>
+  <p>Part of the text is kept out of training and used as a test, the way a teacher gives a new exam with questions students have not practiced. If the model scores well on its training text and poorly on the test, it is memorizing. The project saves the version that scores best on the test.</p>
+  <a class="top-link" href="#">Back to top ↑</a>
+</section>
+
+<section id="generate">
+  <span class="num">06</span>
+  <h2>Writing and testing</h2>
+  <p>To write, the model takes a starting phrase, predicts one piece, adds it to the end, and predicts again. Two settings control its choices. <strong>Temperature</strong> (set to 0.8) controls how adventurous each pick is. <strong>Top-k</strong> (set to 50) limits each pick to the 50 likeliest pieces.</p>
+  <p>To compare versions fairly, every version was scored on the same locked test text and given the same eight starting phrases with the same random <span class="t" tabindex="0" data-k="seed" data-tip="The number that sets the random starting point. Different seeds give slightly different models from the same text.">seed</span>. The only thing that changed between versions was the training text.</p>
+  <h3>How to read the score</h3>
+  <p>The score is shown as <strong>options per guess</strong>: how many equally likely choices the model is torn between for each next piece. Lower is better.</p>
+  <ul class="need">
+    <li>A model guessing at random: about 2,048 options, the whole vocabulary</li>
+    <li>Baracter's first trained version: about 72</li>
+    <li>Baracter's best version from its own text (Part 1): about 44</li>
+    <li>Baracter's best version after adding Wikipedia (Part 2): about 27</li>
+  </ul>
+  <p class="hint">For technically minded readers: options per guess is e raised to the cross-entropy loss. The losses ran from 4.28 down to 3.31.</p>
+  <a class="top-link" href="#">Back to top ↑</a>
+</section>
+
+<section id="results">
+  <span class="num">07</span>
+  <h2>Results: two parts</h2>
+  <p>The project ran in two parts, and the difference between them is the main result.</p>
+  <ul class="need">
+    <li><strong>Part 1 (November 2, 2026): text from Dr. Finley's computer only.</strong> Seven versions, trained on his own writing plus the course materials and textbooks from his degree programs. Several versions were trained more than once to check the results.</li>
+    <li><strong>Part 2 (November 3, 2026): Wikipedia added.</strong> Round F added 28,475 Wikipedia articles from WikiText-103, a public research collection (Merity et al., 2016), about 49 times more text than Part 1's largest round. Round G then took the Round F model and trained it again on Dr. Finley's text alone.</li>
+  </ul>
+  <p>Every version in both parts was scored on the same locked test, which is Dr. Finley's own writing, so the numbers can be compared across parts.</p>
+
+  <figure class="chart" aria-labelledby="chart-cap">
+    <figcaption id="chart-cap"><strong>Options per guess by round</strong> <span class="hint">(lower is better; training text in word pieces below each bar)</span></figcaption>
+    <div class="legend"><span><i class="sw p1"></i>Part 1: text from Dr. Finley's computer</span><span><i class="sw p2"></i>Part 2: Wikipedia added</span></div>
+    <div class="chart-box" id="chart"></div>
+  </figure>
+
+  <h3>Part 1: text from Dr. Finley's computer</h3>
+  <div class="table-scroll">
+  <table class="keys results">
+    <colgroup><col style="width:11%"><col style="width:33%"><col style="width:17%"><col style="width:14%"><col></colgroup>
+    <thead><tr><th>Round</th><th>What changed</th><th>Training text (word pieces)</th><th>Options per guess</th><th>What showed up in its writing</th></tr></thead>
+    <tbody>
+      <tr><td>Baseline</td><td>Dr. Finley's schoolwork only</td><td>598,075</td><td>72</td><td>Web addresses from reference lists</td></tr>
+      <tr><td>A</td><td>Web addresses and reference lists removed</td><td>498,744</td><td>93 (worse)</td><td>Invented words; with less text, it memorized sooner</td></tr>
+      <tr><td>B</td><td>Course readings, slides, classmates' papers, and textbooks added (about 6 times more text)</td><td>3,770,856</td><td>49</td><td>Slide labels and picture file names</td></tr>
+      <tr><td>C</td><td>Slide leftovers removed, two-column PDFs fixed</td><td>3,629,740</td><td>47</td><td>Academic structure, invented citations</td></tr>
+      <tr><td>D</td><td>35 pre-2023 LinkedIn articles added</td><td>3,690,088</td><td>46 (average of 3 runs)</td><td>Similar to C</td></tr>
+      <tr><td>D2</td><td>28 hand-edited 2023 and later LinkedIn articles added</td><td>3,750,401</td><td>48 (average of 3 runs)</td><td>No reliable change from D</td></tr>
+      <tr><td>E</td><td>2,980 Facebook posts added</td><td>4,011,580</td><td>44 (average of 2 runs)</td><td>Similar to D</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Each Part 1 round trained for 3,000 lessons, about 4 to 5 minutes. The best Part 1 score was 44.</p>
+
+  <h3>Part 2: Wikipedia added</h3>
+  <div class="table-scroll">
+  <table class="keys results">
+    <colgroup><col style="width:11%"><col style="width:33%"><col style="width:17%"><col style="width:14%"><col></colgroup>
+    <thead><tr><th>Round</th><th>What changed</th><th>Training text (word pieces)</th><th>Options per guess</th><th>What showed up in its writing</th></tr></thead>
+    <tbody>
+      <tr><td>F</td><td>Round E's text plus 28,475 Wikipedia articles. Trained 24,000 lessons (36 minutes), because one read of that much text takes about that many.</td><td>196,380,523</td><td>37</td><td>Encyclopedia topics (music critics, sales records, place names); some phrases repeated in loops</td></tr>
+      <tr><td>G</td><td>Started from the finished Round F model, then trained 2,000 more lessons (under 3 minutes) on Round E's text only</td><td>4,011,580 (after Round F)</td><td>27</td><td>His topics again (evolution, science education), with a new invented citation</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Rounds F and G were each trained once. They have not yet been repeated with different random starting points the way Rounds D, D2, and E were.</p>
+
+  <h3>What it wrote: Part 1</h3>
+  <p>Each sample starts with the phrase the model was given (in bold). The rest is the model's own output.</p>
+  <div class="samples">
+    <div class="card"><span class="round">Baseline</span><blockquote class="sample"><span class="p">Natural selection</span>.com/imacking-cancer-cure-cancer-rain-treatment http://www.cancer-cancer-treatment.com</blockquote><p class="why">Reference lists taught it to write web addresses.</p></div>
+    <div class="card"><span class="round">Round B</span><blockquote class="sample"><span class="p">Teachers should</span> be harden effected with automous scale. All organisms may contain to interact with reproduce the size. Ecology3e-Fig-06-1R.jpg Concept 15.2C</blockquote><p class="why">A picture file name and a slide label, learned from lecture slides.</p></div>
+    <div class="card"><span class="round">Round B</span><blockquote class="sample"><span class="p">The cell membrane</span> proteins and out (a) (b) (b) (d) (d) Cell (a) (c) (a) (b) (c) (d)</blockquote><p class="why">Figure-panel labels from slides and printed regulations.</p></div>
+    <div class="card"><span class="round">Round C</span><blockquote class="sample"><span class="p">Teachers should</span> be conducted in the National Academy of Sciences. All rights reserved. Unless otherwise indicated, all materials in this PDF File purchased from the National Academies Press</blockquote><p class="why">It learned a textbook's copyright page.</p></div>
+    <div class="card"><span class="round">Round E</span><blockquote class="sample"><span class="p">Critical thinking is</span> the rational question (Baracter, 1986). Our teachers are based on the science teachers’ critical thinking pedagogy.</blockquote><p class="why">A citation in correct form, for an author who does not exist.</p></div>
+  </div>
+
+  <h3>What it wrote: Part 2</h3>
+  <p>Same prompts, same random seed. Compare these with Part 1.</p>
+  <div class="samples">
+    <div class="card p2"><span class="round">Round F</span><blockquote class="sample"><span class="p">Teachers should</span> have been the Son of the State University of Sanders. After its departure, George Sappenburg became the highest-grossing businessman to be in Ohio to local newspap</blockquote><p class="why">After reading mostly Wikipedia, it writes encyclopedia entries about people and places that do not exist.</p></div>
+    <div class="card p2"><span class="round">Round F</span><blockquote class="sample"><span class="p">The scientific method</span>ology, the Sonata-Sonata-Sonata-Sonata-Sonata-Sonata-Sonata-Sonata-Sonata-Sonata mounted the Sonata-Sonata-Sonata-Son</blockquote><p class="why">A loop. Once a piece becomes likely after itself, the model can get stuck repeating it.</p></div>
+    <div class="card p2"><span class="round">Round G</span><blockquote class="sample"><span class="p">Natural selection</span>: For example, the evolution of evolution is the evolution of evolution, evolutionary change, evolutionary theory, science, and evolutionary theory has become unsatisfactory (Scannann et al., 2018).</blockquote><p class="why">Back on his topics after training on his text again, and still inventing sources.</p></div>
+  </div>
+
+  <h3>Citations the model invented</h3>
+  <p>None of these exist. From Part 1: Choy &amp; San Oo 2017, Salpern 2016, Maslow 2013, GMarine 2001, Phys &amp; Ya 2014, Slex et al. 1996, Sham 2021, Baracter 1986, Bellikren 2012, and Berlera. From Part 2: Scannann et al. 2018.</p>
+  <p>Two are near-misses of real sources in the training text. Dr. Finley's thesis cites Choy &amp; San Oo from 2012 and 2014, and the model produced a 2017 version. "Salpern, 2016" blends the real "Halpern, 2016." Adding Wikipedia did not stop the model from inventing sources.</p>
+  <a class="top-link" href="#">Back to top ↑</a>
+</section>
+
+<section id="findings">
+  <span class="num">08</span>
+  <h2>What the project showed</h2>
+  <p>These are findings from one small model. They are consistent with what researchers report about large models. This project tested only one small model.</p>
+  <h3>From Part 1: text from his computer</h3>
+  <ol class="steps">
+    <li><strong>The model writes what it read.</strong> Every odd output traced back to a source. Web addresses came from reference lists, file names and "(a) (b)" labels came from slides and federal regulations, and the copyright text came from a National Academies book.</li>
+    <li><strong>More text helped the most.</strong> Going from about 600,000 to about 3.8 million word pieces dropped the score from 72 to 49, the largest improvement of any change in Part 1.</li>
+    <li><strong>Cleaning alone scored worse at first.</strong> Round A removed the junk along with 17% of the text, and its score rose from 72 to 93. Part of the reason is that the locked test text was frozen before cleaning, so it still contains reference lists. The later slide cleanup in Round C improved the score slightly.</li>
+    <li><strong>Fluent writing can be false.</strong> The model produced citations in correct form for papers that do not exist. It has no way to check a source, so a citation that looks right still has to be looked up.</li>
+    <li><strong>Run it more than once.</strong> On a single run, adding the hand-edited LinkedIn articles (D2) looked like an improvement over D. Each version was then trained three times with different random starting points. The averages reversed the result, and the difference between starting points was larger than the difference between D and D2.</li>
+  </ol>
+  <h3>From Part 2: adding Wikipedia</h3>
+  <ol class="steps">
+    <li><strong>Much more general text lowered the score on his writing.</strong> Round F scored 37, down from Part 1's best of 44, even though nearly all of the new text was Wikipedia and the test is Dr. Finley's writing.</li>
+    <li><strong>More text needed more lessons.</strong> Round F trained for 24,000 lessons, eight times as many as Part 1. The training log shows that after 3,000 lessons, the number Part 1 used, Round F scored about 69, worse than Round E. More text helped only when the model had enough lessons to read it. This matches the scaling laws AI researchers have reported: predictions improve in a predictable way as training data, model size, and computing power grow together.</li>
+    <li><strong>It wrote like what it read most.</strong> Round F's writing turned into encyclopedia entries about invented people and places. Round G, trained again on Dr. Finley's text, returned to his subjects.</li>
+    <li><strong>Reading widely, then specializing, scored best.</strong> Round G reached 27, the best of any round, after under three minutes of extra training. Large models are built in this same order (see section 05). Rounds F and G have each been run once, so these two results still need repeat runs.</li>
+  </ol>
+  <a class="top-link" href="#">Back to top ↑</a>
+</section>
+
+<section id="try">
+  <span class="num">09</span>
+  <h2>Try it yourself, for free</h2>
+  <p>The scripts behind Project Baracter are public. The tutorial version trains on seven free science books from Project Gutenberg, including Darwin's <cite>On the Origin of Species</cite> and Faraday's <cite>The Chemical History of a Candle</cite>, so anyone can run every step. It explains each script in plain words and runs in a free Google Colab notebook or on your own computer. A version sized for ordinary laptops is included for computers without a graphics card.</p>
+  <p><a class="btn" href="https://github.com/reijinarudo/tiny-llm-from-scratch">Open the tutorial on GitHub</a></p>
+  <h3>What comes next</h3>
+  <p>Transcripts from Dr. Finley's radio program and interviews he has conducted are planned as the next training text. They are not in the model yet. This page will be updated with the results.</p>
+  <p>Questions about the project, or interested in bringing it to a classroom? Email <a href="mailto:finleyrobotics@gmail.com">finleyrobotics@gmail.com</a>.</p>
+  <a class="top-link" href="#">Back to top ↑</a>
+</section>
+
+<section id="glossary">
+  <span class="num">10</span>
+  <h2>Glossary and sources</h2>
+  <dl class="glossary">
+    <dt>Language model</dt><dd>A program that predicts the next piece of text.</dd>
+    <dt>Token (word piece)</dt><dd>The unit the model reads and writes. It can be a whole word, part of a word, or punctuation.</dd>
+    <dt>Weight</dt><dd>One adjustable number inside the model. Training changes the weights.</dd>
+    <dt>Training</dt><dd>Showing the model text, measuring its mistakes, and adjusting its weights to make fewer.</dd>
+    <dt>Loss</dt><dd>A score for how wrong the model's guesses were. Lower is better.</dd>
+    <dt>Held-back test text</dt><dd>Text kept out of training, used to check whether the model learned patterns or memorized.</dd>
+    <dt>Memorizing (overfitting)</dt><dd>Doing well on training text and worse on new text.</dd>
+    <dt>Seed</dt><dd>The number that sets the random starting point. Different seeds give slightly different models from the same text.</dd>
+    <dt>Attention</dt><dd>The part of the model that decides which earlier words help predict the next one.</dd>
+    <dt>Pretraining</dt><dd>Training a model from random weights on a large, general collection of text.</dd>
+    <dt>Fine-tuning</dt><dd>Further training of an already-trained model on a smaller, targeted collection of text.</dd>
+    <dt>Scaling laws</dt><dd>The finding that model predictions improve in a predictable way as data, model size, and computing power increase.</dd>
+  </dl>
+  <h3>Sources</h3>
+  <ul class="sources">
+    <li>Kaplan, J., et al. (2020). <cite>Scaling laws for neural language models.</cite> <a href="https://arxiv.org/abs/2001.08361">arxiv.org/abs/2001.08361</a></li>
+    <li>Hoffmann, J., et al. (2022). <cite>Training compute-optimal large language models.</cite> <a href="https://arxiv.org/abs/2203.15556">arxiv.org/abs/2203.15556</a></li>
+    <li>Radford, A., et al. (2019). <cite>Language models are unsupervised multitask learners</cite> (GPT-2). <a href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf">OpenAI</a></li>
+    <li>Merity, S., et al. (2016). <cite>Pointer sentinel mixture models</cite> (introduces WikiText-103). <a href="https://arxiv.org/abs/1609.07843">arxiv.org/abs/1609.07843</a></li>
+    <li>Brown, T., et al. (2020). <cite>Language models are few-shot learners</cite> (GPT-3). <a href="https://arxiv.org/abs/2005.14165">arxiv.org/abs/2005.14165</a></li>
+  </ul>
+  <p class="hint">Credit: Dr. Finley ran the training on his laptop, reviewed the results, and decided what data to use. Claude (Anthropic) wrote and explained the scripts and prepared some of the data.</p>
+  <a class="top-link" href="#">Back to top ↑</a>
+</section>
+</main>
+</div>
+<div class="tip" role="tooltip"><b></b><span></span></div>
+</main>
+
+<script>
+// hover or tap underlined terms for a definition
+const tip=document.querySelector('.pb .tip');
+const terms=[...document.querySelectorAll('.pb .t')];
+function show(el){tip.querySelector('b').textContent=el.dataset.k;tip.querySelector('span').textContent=el.dataset.tip;tip.style.display='block';const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=Math.min(Math.max(8,r.left),window.innerWidth-w-8);let y=r.bottom+8;if(y+h>window.innerHeight-8)y=r.top-h-8;tip.style.left=x+'px';tip.style.top=y+'px';}
+function hide(){tip.style.display='none';terms.forEach(t=>t.classList.remove('open'));}
+terms.forEach(el=>{el.addEventListener('mouseenter',()=>show(el));el.addEventListener('mouseleave',()=>{if(!el.classList.contains('open'))hide();});el.addEventListener('focus',()=>show(el));el.addEventListener('blur',hide);el.addEventListener('click',e=>{e.stopPropagation();if(el.classList.contains('open')){hide();}else{show(el);el.classList.add('open');}});});
+document.addEventListener('click',hide);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+window.addEventListener('scroll',hide,{passive:true});
+// bar chart of options per guess (data from the results table below it)
+(function(){
+  const d=[["Baseline",72,"598K"],["A",93,"499K"],["B",49,"3.77M"],["C",47,"3.63M"],["D",46,"3.69M"],["D2",48,"3.75M"],["E",44,"4.01M"],["F",37,"196M"],["G",27,"F + 4.01M"]];
+  const W=640,H=310,L=40,R=10,T=30,Bm=52,max=100,bw=(W-L-R)/d.length,y=v=>T+(H-T-Bm)*(1-v/max);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar chart of options per guess by round: Baseline 72, A 93, B 49, C 47, D 46, D2 48, E 44, F 37, G 27. Lower is better. Baseline to E are Part 1, text from Dr. Finley&#39;s computer; F and G are Part 2, with Wikipedia added.">';
+  [0,25,50,75,100].forEach(v=>{s+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text class="sub" x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';});
+  d.forEach((r,i)=>{const x=L+i*bw+bw*.2,w=bw*.6,top=y(r[1]),b=y(0);
+    s+='<g><title>Round '+r[0]+': about '+r[1]+' options per guess, '+r[2]+' word pieces of training text</title>';
+    s+='<path class="bar'+(i>=7?' p2':'')+'" d="M'+x+','+b+' V'+(top+4)+' q0,-4 4,-4 H'+(x+w-4)+' q4,0 4,4 V'+b+' Z"/>';
+    s+='<text x="'+(x+w/2)+'" y="'+(top-6)+'" text-anchor="middle" font-size="13" font-weight="600">'+r[1]+'</text>';
+    s+='<text x="'+(x+w/2)+'" y="'+(b+18)+'" text-anchor="middle" font-size="13">'+r[0]+'</text>';
+    s+='<text class="sub" x="'+(x+w/2)+'" y="'+(b+34)+'" text-anchor="middle">'+r[2]+'</text></g>';});
+  const dx=L+7*bw; s+='<line class="divider" x1="'+dx+'" x2="'+dx+'" y1="'+(T-8)+'" y2="'+y(0)+'"/><text class="sub" x="'+(dx-6)+'" y="'+(T-10)+'" text-anchor="end">Part 1</text><text class="sub" x="'+(dx+6)+'" y="'+(T-10)+'">Part 2</text>';
+  document.getElementById('chart').innerHTML=s+'</svg>';
+})();
+// highlight the menu item for the section in view
+const links=[...document.querySelectorAll('nav.menu a')];
+const obs=new IntersectionObserver(entries=>{entries.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id));const act=links.find(a=>a.classList.contains('active'));if(act&&window.innerWidth<=860){const list=act.closest('ol');list.scrollLeft=act.parentElement.offsetLeft-list.offsetLeft-(list.clientWidth-act.offsetWidth)/2;}}});},{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main section').forEach(s=>obs.observe(s));
+</script>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h4>Finley Robotics Initiative</h4>
+        <p>A program dedicated to expanding access to robotics and artificial intelligence for underserved high school students.</p>
+      </div>
+      <div class="footer-col"><h5>The Program</h5> <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="mission.html">Mission</a></li>
+          <li><a href="scholarship.html">Scholarship</a></li>
+          <li><a href="reachy.html">Reachy Mini</a></li>
+          <li><a href="talks.html">Talks</a></li>
+        </ul></div>
+      <div class="footer-col"><h5>Get Involved</h5><ul>
+        <li><a href="scholarship.html">Apply</a></li>
+        <li><a href="donors.html">Donate</a></li>
+        <li><a href="contact.html">Partner with us</a></li>
+        <li><a href="showcase.html">Showcase</a></li>
+      </ul></div>
+      <div class="footer-col"><h5>Resources</h5><ul>
+        <li><a href="python-basics.html">Python Basics</a></li>
+        <li><a href="baracter.html">Build a Language Model</a></li>
+        <li><a href="ai-course/index.html">AI-ER Course</a></li>
+      </ul></div>
+      <div class="footer-col"><h5>Legal</h5><ul>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="terms.html">Terms</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-base">
+      <span>© <span data-year>2026</span> Finley Robotics Initiative. All rights reserved.</span>
+      <span>Atlanta, GA · accesstorobotics.org</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
