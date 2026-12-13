@@ -80,13 +80,13 @@
       </div>
       <!-- FLEET PROGRESS MARKER
            To update: move one robot from the "unfunded" span to the "funded" span
-           for each $500 raised, and update the "1 of 5" text to match. -->
+           for each $500 raised, and update the "0 of 5" text to match. -->
       <div class="reveal" style="margin-top:2.5rem;border:1px solid var(--rule);background:rgba(255,255,255,0.45);padding:1.75rem 2rem;display:flex;align-items:center;gap:2rem;flex-wrap:wrap">
         <div style="font-family:'JetBrains Mono',monospace;font-size:1.6rem;letter-spacing:0.35em;line-height:1">
-          <span style="color:var(--accent)">●</span><span style="color:var(--rule)">●●●●</span>
+          <span style="color:var(--accent)"></span><span style="color:var(--rule)">●●●●●</span>
         </div>
         <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-2)">
-          1 of 5 robots funded
+          0 of 5 robots funded
         </div>
         <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-left:auto">
           <a class="btn btn--accent" href="https://www.paypal.com/donate/?hosted_button_id=AP2SA2KBLXKDS" target="_blank" rel="noopener noreferrer">Fund a robot · $500 <span class="arrow">→</span></a>
@@ -101,12 +101,12 @@
             A word on timing, because honesty is part of the work: each robot takes three to four months to arrive after ordering, and every one needs configuration and testing before it meets a student. Hands-on workshops are coming, but they are a 2027 milestone, not a next-month promise. The meter above is the schedule. The sooner the fleet is funded, the sooner the first session seats a student.
           </p>
         </div>
-        <!-- DONOR THANKS TABLE
-             To add a donor: copy one <tr> row below and change the name and the gift.
+        <!-- FLEET DONOR THANKS TABLE
+             To add a donor: copy one <tr> row and change the name and the gift (gift name, then the number donated in parentheses).
              To link a donor to their own project, wrap the name in
              <a class="tlink" href="https://..." target="_blank" rel="noopener noreferrer">Name</a>. -->
-        <aside id="thanks" style="flex:1 1 18rem;max-width:26rem;border:1px solid var(--rule);background:rgba(255,255,255,0.45);padding:1.5rem 1.75rem">
-          <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent)">Special thanks to our donors</div>
+        <aside id="thanks-fleet" style="flex:1 1 18rem;max-width:26rem;border:1px solid var(--rule);background:rgba(255,255,255,0.45);padding:1.5rem 1.75rem">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent)">Special thanks to our fleet donors</div>
           <table style="width:100%;border-collapse:collapse;margin-top:1rem;color:var(--ink-2)">
             <thead>
               <tr>
@@ -116,8 +116,7 @@
             </thead>
             <tbody>
               <tr>
-                <td style="padding:0.75rem 1rem 0.75rem 0;border-bottom:1px solid var(--rule)">Donovan Finley</td>
-                <td style="padding:0.75rem 0;border-bottom:1px solid var(--rule)">Reachy Mini Wireless (1)</td>
+                <td colspan="2" style="padding:0.75rem 0;border-bottom:1px solid var(--rule);color:var(--mute)">The first fleet gift will be listed here.</td>
               </tr>
             </tbody>
           </table>
@@ -157,12 +156,37 @@
           <p style="margin-top:0.75em"><a class="tlink" href="https://www.paypal.com/donate/?hosted_button_id=AP2SA2KBLXKDS" target="_blank" rel="noopener noreferrer">Give at this tier <span class="arrow">→</span></a> · <a class="tlink" href="contact.html">or talk with us first <span class="arrow">→</span></a></p>
         </article>
       </div>
-      <p style="margin-top:2rem;max-width:60ch;color:var(--ink-2)">
-        For transparency: cohort-level support maps directly to scholar slots, and a Tier 03 contribution fully underwrites one scholar's hardware, shipping, and mentorship year. An itemized breakdown is available to any donor on request.
-      </p>
-      <p style="margin-top:1.5rem;max-width:60ch;color:var(--ink-2)">
-        Scholarship gifts are held for the scholarship program, period. They are never redirected to workshops, the fleet, or general operations. Giving online? Mark your gift "scholarship" in the PayPal note so it reaches the scholarship fund. To support the workshop fleet instead, give through the <a class="tlink" href="#fleet">Fund the Fleet campaign</a> above.
-      </p>
+      <div style="margin-top:2rem;display:flex;align-items:flex-start;gap:2.5rem;flex-wrap:wrap">
+        <div style="flex:1 1 32rem;max-width:60ch">
+          <p style="margin:0;color:var(--ink-2)">
+            For transparency: cohort-level support maps directly to scholar slots, and a Tier 03 contribution fully underwrites one scholar's hardware, shipping, and mentorship year. An itemized breakdown is available to any donor on request.
+          </p>
+          <p style="margin-top:1.5rem;color:var(--ink-2)">
+            Scholarship gifts are held for the scholarship program, period. They are never redirected to workshops, the fleet, or general operations. Giving online? Mark your gift "scholarship" in the PayPal note so it reaches the scholarship fund. To support the workshop fleet instead, give through the <a class="tlink" href="#fleet">Fund the Fleet campaign</a> above.
+          </p>
+        </div>
+        <!-- SCHOLARSHIP DONOR THANKS TABLE
+             To add a donor: copy one <tr> row and change the name and the gift (gift name, then the number donated in parentheses).
+             To link a donor to their own project, wrap the name in
+             <a class="tlink" href="https://..." target="_blank" rel="noopener noreferrer">Name</a>. -->
+        <aside id="thanks-scholarship" style="flex:1 1 18rem;max-width:26rem;border:1px solid var(--rule);background:rgba(255,255,255,0.45);padding:1.5rem 1.75rem">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent)">Special thanks to our scholarship donors</div>
+          <table style="width:100%;border-collapse:collapse;margin-top:1rem;color:var(--ink-2)">
+            <thead>
+              <tr>
+                <th scope="col" style="text-align:left;font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--mute);padding:0 1rem 0.5rem 0;border-bottom:1px solid var(--rule)">Donor</th>
+                <th scope="col" style="text-align:left;font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--mute);padding:0 0 0.5rem 0;border-bottom:1px solid var(--rule)">Gift</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:0.75rem 1rem 0.75rem 0;border-bottom:1px solid var(--rule)">Donovan Finley</td>
+                <td style="padding:0.75rem 0;border-bottom:1px solid var(--rule)">Reachy Mini Wireless (1)</td>
+              </tr>
+            </tbody>
+          </table>
+        </aside>
+      </div>
     </div>
   </section>
   <hr class="rule">
