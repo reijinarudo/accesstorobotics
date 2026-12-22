@@ -38,8 +38,8 @@ a { color: inherit; }
   --step-2:    clamp(1.125rem, 1.05rem + 0.4vw, 1.25rem);
   --step-3:    clamp(1.375rem, 1.2rem + 0.7vw, 1.625rem);
   --step-4:    clamp(1.75rem, 1.45rem + 1.3vw, 2.5rem);
-  --step-5:    clamp(2.25rem, 1.8rem + 2.2vw, 3.75rem);
-  --step-6:    clamp(3rem,   2rem + 4.5vw,   6rem);
+  --step-5:    clamp(1.875rem, 1.55rem + 1.6vw, 3rem);
+  --step-6:    clamp(2.375rem, 1.75rem + 2.6vw, 4rem);
 }
 
 /* ---------- Base ---------- */
@@ -88,7 +88,7 @@ h1, h2, h3, h4 {
   color: var(--ink);
 }
 
-h1 { font-size: var(--step-6); font-weight: 420; letter-spacing: -0.025em; }
+h1 { font-size: var(--step-6); font-weight: 420; letter-spacing: -0.025em; text-wrap: balance; }
 h2 { font-size: var(--step-5); font-weight: 440; }
 h3 { font-size: var(--step-4); font-weight: 450; letter-spacing: -0.01em; }
 h4 { font-size: var(--step-3); font-weight: 500; line-height: 1.2; }
@@ -396,7 +396,7 @@ em { font-style: italic; }
   display: grid;
   grid-template-columns: 1fr;
   gap: 2.5rem;
-  align-items: end;
+  align-items: start;
 }
 
 @media (min-width: 880px) {
@@ -405,8 +405,8 @@ em { font-style: italic; }
 
 .hero-headline {
   font-size: var(--step-6);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
   font-weight: 380;
   font-variation-settings: "opsz" 144, "SOFT" 30;
 }
@@ -584,10 +584,10 @@ em { font-style: italic; }
 .page-head .container { display: grid; gap: 1.5rem; }
 .page-head h1 {
   font-size: var(--step-6);
-  line-height: 0.98;
+  line-height: 1.05;
   font-weight: 380;
   letter-spacing: -0.025em;
-  max-width: 18ch;
+  max-width: 20ch;
 }
 .page-head .deck {
   font-size: var(--step-2);
