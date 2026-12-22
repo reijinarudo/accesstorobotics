@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,30..100;1,9..144,300..600,30..100&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=2">
 </head>
 <body>
 
@@ -20,15 +20,44 @@
     <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle menu"><span></span></button>
     <ul id="primary-nav" class="nav-list">
       <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="mission.html">Mission</a></li>
-      <li><a href="scholarship.html">Scholarship</a></li>
-      <li><a href="talks.html">Talks</a></li>
-      <li><a href="workshops.html">Workshops</a></li>
-      <li><a href="reachy.html">Reachy Mini</a></li>
-      <li><a href="showcase.html">Showcase</a></li>
-      <li><a href="donors.html">Donors</a></li>
+      <li class="has-sub"><a href="about.html">About</a><button type="button" class="sub-toggle" aria-expanded="false" aria-controls="sub-about" aria-label="More under About"></button>
+        <ul id="sub-about" class="sub-list">
+          <li><a href="about.html">Our story</a></li>
+          <li><a href="about.html#board">Board of directors</a></li>
+          <li><a href="mission.html">Mission</a></li>
+        </ul>
+      </li>
+      <li class="has-sub"><a href="scholarship.html">Scholarship</a><button type="button" class="sub-toggle" aria-expanded="false" aria-controls="sub-scholarship" aria-label="More under Scholarship"></button>
+        <ul id="sub-scholarship" class="sub-list">
+          <li><a href="scholarship.html">The scholarship</a></li>
+          <li><a href="scholarship.html#eligibility">Who can apply</a></li>
+          <li><a href="showcase.html">Scholar showcase</a></li>
+        </ul>
+      </li>
+      <li class="has-sub"><a href="reachy.html">Reachy Mini</a><button type="button" class="sub-toggle" aria-expanded="false" aria-controls="sub-reachy-mini" aria-label="More under Reachy Mini"></button>
+        <ul id="sub-reachy-mini" class="sub-list">
+          <li><a href="reachy.html">About the robot</a></li>
+          <li><a href="try-reachy.html">Try a Reachy Mini</a></li>
+          <li><a href="python-basics.html">Python Basics</a></li>
+          <li><a href="reachy.html#parents">For parents and counselors</a></li>
+        </ul>
+      </li>
+      <li class="has-sub"><a href="talks.html">Learn</a><button type="button" class="sub-toggle" aria-expanded="false" aria-controls="sub-learn" aria-label="More under Learn"></button>
+        <ul id="sub-learn" class="sub-list">
+          <li><a href="talks.html">Talks and visits</a></li>
+          <li><a href="ai-course/index.html">AI-ER course</a></li>
+          <li><a href="baracter.html">Build a language model</a></li>
+        </ul>
+      </li>
       <li><a href="contact.html">Contact</a></li>
+      <li class="has-sub nav-support"><a href="donors.html">Support</a><button type="button" class="sub-toggle" aria-expanded="false" aria-controls="sub-support" aria-label="More under Support"></button>
+        <ul id="sub-support" class="sub-list">
+          <li><a href="https://www.paypal.com/donate/?hosted_button_id=AP2SA2KBLXKDS" target="_blank" rel="noopener noreferrer">Donate now</a></li>
+          <li><a href="donors.html#fleet">Fund a robot</a></li>
+          <li><a href="donors.html#levels">Sponsor a scholar</a></li>
+          <li><a href="donors.html#give">Other ways to give</a></li>
+        </ul>
+      </li>
     </ul>
   </div>
 </header>
@@ -123,6 +152,6 @@
   </div>
 </footer>
 
-<script src="assets/js/main.js"></script>
+<script src="assets/js/main.js?v=2"></script>
 </body>
 </html>
