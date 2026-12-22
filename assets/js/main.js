@@ -41,6 +41,43 @@
     }
   });
 
+  /* Highlight the group that holds the current page */
+  document.querySelectorAll(".has-sub").forEach(function (li) {
+    if (li.querySelector('a[aria-current="page"]')) li.querySelector("a").classList.add("is-section");
+  });
+
+  /* ---------- Submenus: hover with a mouse, arrow button for touch and keyboard ---------- */
+  var subs = document.querySelectorAll(".has-sub");
+  function setSub(li, open) {
+    li.classList.toggle("is-open", open);
+    li.querySelector(".sub-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  subs.forEach(function (li) {
+    li.querySelector(".sub-toggle").addEventListener("click", function () {
+      var open = !li.classList.contains("is-open");
+      subs.forEach(function (x) { setSub(x, x === li && open); });
+      li.classList.toggle("is-shut", !open);
+    });
+    li.addEventListener("mouseenter", function () {
+      subs.forEach(function (x) { if (x !== li && window.innerWidth > 980) setSub(x, false); });
+    });
+    li.addEventListener("mouseleave", function () { li.classList.remove("is-shut"); });
+    li.addEventListener("focusout", function (e) {
+      if (window.innerWidth > 980 && e.relatedTarget && !li.contains(e.relatedTarget)) setSub(li, false);
+    });
+    li.querySelectorAll(".sub-list a").forEach(function (a) { a.addEventListener("click", function () { setSub(li, false); }); });
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".has-sub")) subs.forEach(function (li) { setSub(li, false); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    subs.forEach(function (li) {
+      if (li.classList.contains("is-open") && li.contains(document.activeElement)) li.querySelector(".sub-toggle").focus();
+      setSub(li, false); if (li.matches(":hover")) li.classList.add("is-shut");
+    });
+  });
+
   /* ---------- Scroll reveal ---------- */
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
