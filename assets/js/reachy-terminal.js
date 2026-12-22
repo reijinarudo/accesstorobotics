@@ -14,12 +14,12 @@
     { t: "Ask your computer its name", at: "local", c: "hostname", w: "A practice command. The computer that hears it answers with its own name.", done: function (e) { return e.at === "local" && e.line === "hostname"; } },
     { t: "Open a session with the robot", at: "local", c: "ssh pollen@reachy-mini.local", w: "SSH connects your computer to the small computer inside the robot. “pollen” is the account name and “reachy-mini.local” is the robot's name on the Wi-Fi.", done: function (e) { return e.id === "ssh"; } },
     { t: "Trust this robot", at: "confirm", c: "yes", w: "The first time you connect, your computer asks whether you recognize the robot.", done: function (e) { return e.id === "trust"; } },
-    { t: "Enter the practice password", at: "password", c: "practice", w: "The screen stays blank while you type a password. That is normal. Use this practice password only, and keep your own passwords out of this window.", done: function (e) { return e.id === "login"; } },
+    { t: "Enter the practice password", at: "password", c: "practice", w: "Paste it once and press Enter, even though nothing appears. Terminals hide passwords, so the screen stays blank after you paste. Use this practice password only, and keep your own passwords out of this window.", done: function (e) { return e.id === "login"; } },
     ["Get ready to program"],
     { t: "Ask the same question again", at: "robot", c: "hostname", w: "The prompt changed, so the robot is the one listening now. Compare this answer with your first one.", done: function (e) { return e.at === "robot" && e.line === "hostname"; } },
     { t: "Pause the conversation app", at: "robot", c: "curl -s -X POST " + API + "apps/stop-current-app", w: "The robot normally runs an app that lets it talk and look around. Pausing it keeps the app from moving the head while your code does. The answer “null” means nothing is running.", done: function (e) { return e.id === "stop-app"; } },
     { t: "Start Python", at: "robot", c: PY, w: "This opens Python on the robot. The prompt becomes >>> and each line you enter runs right away.", done: function (e) { return e.id === "python"; } },
-    { t: "Bring in the robot's tools", at: "python", c: "from reachy_mini import ReachyMini\nfrom reachy_mini.utils import create_head_pose\nimport numpy as np", w: "Imports borrow code someone else wrote. The first two lines come from Pollen Robotics, who make the robot. NumPy helps with angles.", done: py(/^import numpy as np/) },
+    { t: "Bring in the robot's tools", at: "python", c: "from reachy_mini import ReachyMini\nfrom reachy_mini.utils import create_head_pose\nimport numpy as np", w: "Imports borrow code someone else wrote. The first two lines come from Pollen Robotics, who make the robot. NumPy helps with angles. Python prints nothing when an import works.", done: py(/^import numpy as np/) },
     { t: "Take control of the robot", at: "python", c: "mini = ReachyMini()", w: "This connects your code to the robot and gives it the short name “mini”.", done: py(/^mini\s*=\s*ReachyMini\(/) },
     ["Make it move"],
     { t: "Look up and tilt", at: "python", c: "mini.goto_target(head=create_head_pose(z=10, roll=15, degrees=True, mm=True), duration=1.0)", w: "“z” raises the head 10 millimeters and “roll” tilts it 15 degrees. The move takes one second.", y: "Change roll=15 to roll=-15. Predict which way the head will tilt, then run it.", done: py(/goto_target\(.*roll=/) },
@@ -28,18 +28,18 @@
     { t: "Spread the antennas", at: "python", c: "mini.goto_target(head=create_head_pose(), antennas=np.deg2rad([-45, 45]), duration=1.0)", w: "The two numbers are the right antenna, then the left. Antennas use radians, so np.deg2rad converts the degrees for you.", y: "Swap the signs to [45, -45]. What shape do you expect?", done: py(/antennas=np\.deg2rad\(\[\s*-?\d+\s*,\s*-?\d+\s*\]\)(?!.*body_yaw)/) },
     { t: "Turn the body", at: "python", c: "mini.goto_target(head=create_head_pose(yaw=30, degrees=True), body_yaw=np.deg2rad(30), duration=1.5)", w: "The body has its own motor. Here the head and body turn together.", y: "Set yaw=-30 and keep the body at 30. The head and body now turn in opposite directions.", done: py(/body_yaw=np\.deg2rad\((?!.*antennas)/) },
     { t: "Look at a spot in the room", at: "python", c: "mini.look_at_world(x=0.5, y=-0.3, z=0.2, duration=1.0)", w: "You give a place in meters: half a meter ahead, 0.3 to the robot's right, 0.2 up. The robot works out the angles and prints them as a grid of numbers called a pose.", y: "Change z=0.2 to z=-0.2 and see where it looks.", done: py(/look_at_world\(/) },
-    { t: "Move like a cartoon", at: "python", c: "mini.goto_target(head=create_head_pose(z=10, mm=True), antennas=np.deg2rad([30, -30]), duration=1.0, method=\"cartoon\")", w: "“method” sets the style of the move. “cartoon” backs up a little first and overshoots at the end.", y: "Replace \"cartoon\" with \"linear\" and run it again from a different starting position.", done: py(/method\s*=/) },
+    { t: "Move like a cartoon", at: "python", c: "mini.goto_target(head=create_head_pose(yaw=30, degrees=True), antennas=np.deg2rad([30, -30]), duration=1.5, method=\"cartoon\")", w: "“method” sets the style of the move. In the “cartoon” style, the robot winds up backward, swings a little past the target, then settles, like a character in an animated film.", y: "Run command 15 again, then run this one with method=\"linear\". The wind-up and the extra swing disappear.", done: py(/method\s*=/) },
     { t: "Return to center", at: "python", c: "mini.goto_target(head=create_head_pose(), antennas=np.deg2rad([0, 0]), body_yaw=0, duration=1.0)", w: "This levels the head, stands the antennas up and faces the body forward. It is a good way to begin or end any program.", done: py(/body_yaw=0\b/) },
     { t: "Put the robot to sleep", at: "python", c: "mini.goto_sleep()", w: "One short command can hold a whole routine. This one lowers the head and folds the antennas.", done: py(/goto_sleep\(/) },
     { t: "Wake it up", at: "python", c: "mini.wake_up()", w: "The head rises, the robot plays its wake-up sound and it gives a quick tilt.", done: py(/wake_up\(/) },
     { t: "Leave Python", at: "python", c: "exit()", w: "This closes Python and returns you to the robot's own prompt.", done: function (e) { return e.id === "exit-python"; } },
     ["Write a program"],
     { t: "Save a program on the robot", at: "robot", c: "cat > nod_loop.py << 'EOF'\n" + NOD + "\nEOF", w: "This creates a file called nod_loop.py. Everything between the first line and EOF goes into the file. The “for” line repeats the nod three times.", done: function (e) { return e.id === "wrote"; } },
-    { t: "Read the file back", at: "robot", c: "cat nod_loop.py", w: "Check a program before you run it. “cat” prints the file to the screen.", done: function (e) { return e.id === "read"; } },
+    { t: "Read the file back", at: "robot", c: "cat nod_loop.py", w: "“cat” prints a file to the screen. This shows the program you saved in command 21, so you can check it before you run it.", done: function (e) { return e.id === "read"; } },
     { t: "Run your program", at: "robot", c: PY + " nod_loop.py", w: "Python carries out the file from top to bottom.", y: "Go back to command 21, change range(3) to range(5) in the terminal before you press Enter, then run the program again.", done: function (e) { return e.id === "ran" && e.ok; } },
     ["Finish up"],
-    { t: "Restart the conversation app", at: "robot", c: "curl -s -X POST " + API + "apps/start-app/reachy_mini_conversation_app", w: "The robot goes back to listening and talking. Look for “state”: “starting” in the answer.", done: function (e) { return e.id === "start-app"; } },
-    { t: "Close the session", at: "robot", c: "exit", w: "Your computer is listening again. You connected to a robot, moved it, wrote a program and ran it.", done: function (e) { return e.id === "logout"; } }
+    { t: "Restart the conversation app", at: "robot", c: "curl -s -X POST " + API + "apps/start-app/reachy_mini_conversation_app", w: "“starting” in the answer means it worked. The label on the robot's picture changes to “Conversation app running” and its antennas begin to sway. If the robot is asleep, the app wakes it. A real robot would also start listening and talking.", done: function (e) { return e.id === "start-app"; } },
+    { t: "Close the session", at: "robot", c: "exit", w: "This ends your connection to the robot. Your own computer is listening again.", done: function (e) { return e.id === "logout"; } }
   ];
   var LIST = STEPS.filter(function (s) { return !Array.isArray(s); });
   LIST.forEach(function (s, i) { s.n = i + 1; });
@@ -58,16 +58,28 @@
   function refresh() {
     prm.textContent = shown(); row.classList.toggle("is-busy", busy); inp.classList.toggle("is-secret", mode === "password");
     var where = mode === "local" || mode === "confirm" || mode === "password" ? "your computer" : mode === "python" ? "Python, on the robot" : "the robot";
-    $("tr-where").textContent = where; $("tr-stop").hidden = !busy; checkPlace(); fit();
+    $("tr-where").textContent = where; $("tr-stop").hidden = !busy; checkPlace(); fit(); secretNote();
   }
   function fit() { inp.style.height = "auto"; inp.style.height = inp.scrollHeight + "px"; scr.scrollTop = scr.scrollHeight; }
+  function secretNote() {
+    var on = mode === "password" && !busy, n = $("tr-secret"); n.hidden = !on;
+    if (on) n.textContent = inp.value ? "Your password is in there, hidden. Press Enter." : "Paste or type the password here. You will not see it appear.";
+  }
+  function inView() {                              // bring the robot and terminal row back on screen
+    var t = $("tr-term").getBoundingClientRect(), lab = $("tr-lab").getBoundingClientRect(), r = $("tr-robot").getBoundingClientRect(), side = r.right <= t.left + 1;
+    var head = 76, top = side ? t.top : t.top - r.height - 12, d = 0;
+    if (side && lab.height <= innerHeight - head) { if (lab.top < head - 4 || lab.bottom > innerHeight) d = lab.top - head; }
+    else if (t.bottom > innerHeight) d = Math.min(t.bottom - innerHeight + 8, Math.max(0, top - head));
+    else if (top < head) d = top - head;
+    if (Math.abs(d) > 2) window.scrollBy({ top: d, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
   function hint(t) { $("tr-hint").textContent = t || ""; $("tr-hint").hidden = !t; }
   function wait(ms) { return new Promise(function (ok) { var t = setTimeout(ok, ms); abort = function () { clearTimeout(t); ok(); }; }); }
 
   function send(text) {
     if (busy) return;
     if (mode !== "password" && text.trim()) { hist.push(text); } hi = hist.length;
-    hint(""); queue = queue.concat(text.replace(/\r/g, "").replace(/\u00a0/g, " ").split("\n")); inp.value = ""; pump();
+    hint(""); inView(); queue = queue.concat(text.replace(/\r/g, "").replace(/\u00a0/g, " ").split("\n")); inp.value = ""; pump();
   }
   async function pump() {
     if (busy) return; busy = true; var me = epoch;
@@ -133,6 +145,8 @@
   function newPy(hasRobot) { return new ReachyPython({ print: print, hasRobot: hasRobot, onMove: function (big) { if (big) hint(big); else if (app) hint("The conversation app is still running. On a real robot it would compete with your code for the head. Pause it with command 6."); if (!R.status().motors) hint("The motors are off, so the robot accepts the command and stays limp. Turn them on with: curl -s -X POST " + API + "motors/set_mode/enabled"); } }); }
   function status(state) { return { info: { name: "reachy_mini_conversation_app", source_kind: "installed" }, state: state, error: null }; }
 
+  function noFile(n) { return n === "nod_loop.py" ? "You have not saved nod_loop.py yet. Run command 21 first, then try this again." : "There is no file by that name. Type ls to see your files."; }
+
   async function robot(c) {
     var m, w = c.split(/\s+/);
     if ((m = c.match(/^cat\s*>\s*([\w.\-]+)\s*<<-?\s*(['"]?)(\w+)\2$/))) { doc = { name: m[1], end: m[3], lines: [] }; mode = "doc"; return; }
@@ -145,7 +159,7 @@
     if (w[0] === "cat" || w[0] === "rm") {
       if (w.length < 2) return print(w[0] + ": missing file name", "err");
       w.slice(1).forEach(function (n) {
-        if (!Object.prototype.hasOwnProperty.call(files, n)) print(w[0] + ": " + n + ": No such file or directory", "err");
+        if (!Object.prototype.hasOwnProperty.call(files, n)) { print(w[0] + ": " + n + ": No such file or directory", "err"); hint(noFile(n)); }
         else if (w[0] === "rm") delete files[n]; else { print(files[n]); event({ id: "read" }); }
       }); return;
     }
@@ -153,7 +167,7 @@
     if (w[0] === PY || w[0] === PY + "3" || w[0] === "python3" || w[0] === "python") {
       var good = w[0].indexOf("/venvs") === 0; py3 = newPy(good);
       if (!w[1]) { print("Python 3 (practice version)\nType exit() to leave."); mode = "python"; buf = ""; if (good) event({ id: "python" }); else hint("This is the robot's plain Python, which does not have the reachy_mini package. Type exit() and use the full path: " + PY); return; }
-      if (!Object.prototype.hasOwnProperty.call(files, w[1])) { print(w[0] + ": can't open file '/home/pollen/" + w[1] + "': [Errno 2] No such file or directory", "err"); py3 = null; return hint("There is no program by that name yet. Type ls to see your files."); }
+      if (!Object.prototype.hasOwnProperty.call(files, w[1])) { print(w[0] + ": can't open file '/home/pollen/" + w[1] + "': [Errno 2] No such file or directory", "err"); py3 = null; return hint(noFile(w[1])); }
       var r = await py3.exec(files[w[1]], "/home/pollen/" + w[1], false); py3 = null;
       event({ id: "ran", ok: r.ok }); return explain(r);
     }
@@ -180,7 +194,9 @@
     if (p === "apps/stop-current-app") { if (!need(true)) return; app = false; R.setChat(false); say(null); return event({ id: "stop-app" }); }
     if ((m = p.match(/^apps\/start-app\/(.+)$/))) {
       if (!need(true)) return; if (m[1] !== "reachy_mini_conversation_app") { say({ detail: "App '" + m[1] + "' is not installed" }); return; }
-      app = true; R.setMotors(true); R.setChat(true); say(status("starting")); return event({ id: "start-app" });
+      app = true; R.setMotors(true); say(status("starting")); event({ id: "start-app" });
+      var me = epoch, go = function () { return me === epoch && app; };   // like the real app: wake up if asleep, settle, then breathe
+      (async function () { if (R.asleep()) await R.wakeUp(go); else await R.neutral(); if (go()) R.setChat(true); })(); return;
     }
     if (p === "apps/current-app-status") { if (need(false)) say(app ? status("running") : null); return; }
     if ((m = p.match(/^motors\/set_mode\/(enabled|disabled)$/))) { if (!need(true)) return; R.setMotors(m[1] === "enabled"); say({ status: "motors changed to " + m[1] + " mode" }); return; }
@@ -191,12 +207,14 @@
     if (!buf && /^\s*(exit|quit)\s*$/.test(line)) return print("Use " + line.trim() + "() or Ctrl-D (i.e. EOF) to exit");
     var src = buf ? buf + "\n" + line : line; if (!src.trim()) { buf = ""; return; }
     if (ReachyPython.incomplete(src)) { buf = src; return; }
-    buf = ""; var r = await py3.exec(src, "<stdin>", true);
+    buf = ""; var before = JSON.stringify(R.status()), r = await py3.exec(src, "<stdin>", true);
     if (r.exit) { mode = "robot"; py3 = null; return event({ id: "exit-python" }); }
-    event({ at: "python", line: src.trim(), ok: r.ok }); explain(r);
+    event({ at: "python", line: src.trim(), ok: r.ok }); explain(r, src);
+    if (r.ok && /^mini\.(goto_target|look_at_world)\(/.test(src.trim()) && R.status().motors && $("tr-hint").hidden && JSON.stringify(R.status()) === before) hint("The command worked. The robot was already in that position, so it had nowhere to go. Change a number to see it move.");
   }
-  function explain(r) {
+  function explain(r, src) {
     var e = r.err; if (!e) return;
+    if (/^(cat|curl|ls|hostname|exit|ssh|\/venvs)\b/.test(String(src || "").trim()) || /^\/venvs/.test(src || "")) return hint("That is a command for the robot's terminal, and Python is listening. Leave Python with command 20, exit(), then try it again.");
     var n = (e.msg.match(/name '(\w+)'/) || [])[1];
     if (e.type === "NameError") hint(/^(mini|ReachyMini|create_head_pose|np)$/.test(n) ? "Python has not met “" + n + "” yet. Run command " + (n === "mini" ? 9 : 8) + " first, then try again." : "Python does not know the word “" + n + "”. Check the spelling, including capital letters.");
     else if (e.type === "ModuleNotFoundError") hint(/reachy_mini|numpy/.test(e.msg) ? "You used the robot's plain Python. Start it with the full path: " + PY : "That package is not on this practice robot.");
@@ -212,8 +230,11 @@
   function card() {
     var s = LIST[now], ok = !!done[s.n];
     $("tr-count").textContent = "Command " + s.n + " of " + LIST.length + " · " + group(now); $("tr-title").textContent = s.t; $("tr-what").textContent = s.w; $("tr-code").textContent = s.c;
-    $("tr-try").hidden = !(ok && s.y); $("tr-try-text").textContent = s.y ? "Command " + s.n + ": " + s.y : "";
-    $("tr-done").hidden = !ok; $("tr-prev").disabled = now === 0; $("tr-next").disabled = now === LIST.length - 1; $("tr-next").classList.toggle("is-ready", ok);
+    $("tr-try").hidden = !(ok && s.y); $("tr-try-text").textContent = s.y || "";
+    $("tr-done").hidden = !ok; $("tr-prev").disabled = now === 0; $("tr-next").disabled = now === LIST.length - 1; $("tr-next").classList.toggle("is-ready", ok); $("tr-next").textContent = ok || now === LIST.length - 1 ? "Next" : "Skip";
+    $("tr-copy").disabled = $("tr-put").disabled = ok; $("tr-go").hidden = $("tr-next2").hidden = !ok || now === LIST.length - 1;
+    var miss = LIST.filter(function (x) { return !done[x.n] && (x.n < s.n || (ok && now === LIST.length - 1)); }), box = $("tr-missed"); box.hidden = !miss.length; box.textContent = "";
+    if (miss.length) { box.append(miss.length === 1 ? "You skipped a command. Go back to: " : "You skipped some commands. Go back to: "); miss.forEach(function (x) { var b = document.createElement("button"); b.type = "button"; b.className = "tr-back"; b.textContent = x.n + ". " + x.t; b.onclick = function () { go(x.n - 1); }; box.append(b, " "); }); }
     $("tr-bar").style.width = Object.keys(done).length / LIST.length * 100 + "%"; $("tr-finish").hidden = Object.keys(done).length < LIST.length;
     document.querySelectorAll("[data-step]").forEach(function (li) { var n = +li.dataset.step; li.classList.toggle("is-done", !!done[n]); li.classList.toggle("is-now", n === s.n); li.querySelector(".tr-tick").textContent = done[n] ? "✓" : n; li.querySelector(".tr-state").textContent = done[n] ? "Completed. " : ""; });
     checkPlace();
@@ -228,19 +249,18 @@
   function complete(s) {
     var first = !done[s.n]; done[s.n] = true;
     var i = LIST.indexOf(s);
-    if (first && i >= now) now = s.y || i === LIST.length - 1 ? i : i + 1;
+    if (first && i > now) now = i;                 // always wait for Next, so nobody skips one by accident
     if (s.n === 2 && trusted) done[3] = true;
-    if (s.n === 2 && trusted && LIST[now].n === 3) now++;
     card();
   }
-  function go(i) { now = Math.max(0, Math.min(LIST.length - 1, i)); card(); }
+  function go(i) { now = Math.max(0, Math.min(LIST.length - 1, i)); card(); if (!done[LIST[now].n] && !busy && mode !== "password" && inp.value && LIST.some(function (x) { return x.c === inp.value; })) { inp.value = ""; fit(); } }
   async function copy(text, btn) {
     var ok = true;
     try { await navigator.clipboard.writeText(text); } catch (e) {
       var t = document.createElement("textarea"); t.value = text; t.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove();
     }
     var old = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = ok ? "Copied" : "Press Ctrl+C"; clearTimeout(btn._t); btn._t = setTimeout(function () { btn.textContent = old; }, 1600);
-    if (ok && btn.id === "tr-copy") inp.focus({ preventScroll: true });
+    if (ok && btn.id === "tr-copy") { inp.focus({ preventScroll: true }); inView(); }
   }
   function buildList() {
     var box = $("tr-list"), ol;
@@ -269,13 +289,18 @@
     else if (e.ctrlKey && e.key.toLowerCase() === "l") { e.preventDefault(); out.textContent = ""; }
     else if (e.ctrlKey && e.key.toLowerCase() === "d" && !inp.value && !busy) { e.preventDefault(); if (mode === "python") send("exit()"); else if (mode === "robot") send("exit"); }
   });
-  inp.addEventListener("input", fit);
+  inp.addEventListener("input", function () { fit(); secretNote(); });
+  if (window.ResizeObserver) new ResizeObserver(function () { scr.scrollTop = scr.scrollHeight; }).observe(scr);
   scr.addEventListener("click", function () { if (!String(getSelection())) inp.focus({ preventScroll: true }); });
   $("tr-form").addEventListener("submit", function (e) { e.preventDefault(); send(inp.value); });
   $("tr-stop").onclick = interrupt; $("tr-reset").onclick = start;
   $("tr-copy").onclick = function () { copy(LIST[now].c, this); };
-  $("tr-put").onclick = function () { inp.value = LIST[now].c; fit(); inp.focus({ preventScroll: true }); };
+  $("tr-put").onclick = function () { inp.value = LIST[now].c; fit(); secretNote(); inp.focus({ preventScroll: true }); inView(); };
   $("tr-prev").onclick = function () { go(now - 1); }; $("tr-next").onclick = function () { go(now + 1); };
+  $("tr-next2").onclick = function () {
+    go(now + 1); var c = document.querySelector(".tr-card").getBoundingClientRect(), r = $("tr-robot").getBoundingClientRect();
+    window.scrollBy({ top: c.top - (r.width > c.width - 4 ? 64 + r.height + 10 : 76) });
+  };
   $("tr-front").onclick = function () { if (R.view) R.view(0, 0.12); }; $("tr-side").onclick = function () { if (R.view) R.view(Math.PI / 2, 0.12); }; $("tr-angle").onclick = function () { if (R.view) R.view(0.42, 0.16); };
   $("tr-sound").onclick = function () { var on = this.getAttribute("aria-pressed") !== "true"; this.setAttribute("aria-pressed", on); this.textContent = on ? "Sound on" : "Sound off"; R.setSound(on); };
   R.onChange(function (s) {

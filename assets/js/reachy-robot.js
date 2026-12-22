@@ -69,7 +69,7 @@
   }
 
   /* ---- motion state ---- */
-  var cur = { h: INIT, a: INIT_ANT.slice(), b: 0 }, move = null, motors = true, held = null, chat = true, sound = true, listeners = [];
+  var cur = { h: INIT, a: INIT_ANT.slice(), b: 0 }, move = null, motors = true, held = null, chat = true, idle = 0, sound = true, listeners = [];
   function mix(a, b, k) { return a.map(function (v, i) { return v + (b[i] - v) * k; }); }
   function sample(now) {
     if (!move) return cur;
@@ -94,7 +94,7 @@
     var ant = a ? a.map(function (v) { return clamp(v, -3.05, 3.05); }) : cur.a;
     return new Promise(function (ok) {
       var m = move = { from: cur, to: { h: head, a: ant, b: body }, t0: performance.now(), ms: Math.max(1, seconds * 1000), method: method || "minjerk", ok: ok };
-      m.timer = setTimeout(function () { if (move === m) { cur = m.to; move = null; emit(); } ok(); }, m.ms);
+      m.timer = setTimeout(function () { if (move === m) { cur = m.to; move = null; idle = performance.now(); emit(); } ok(); }, m.ms);
       emit();
     });
   }
@@ -129,7 +129,9 @@
       if (!on) { stop(); held = cur; motors = false; goTo(LIMP, null, null, 0.6, "ease_in_out", true); }
       else { motors = true; goTo(held.h, held.a, held.b, 0.35, "ease_in_out"); }
     },
-    setChat: function (on) { chat = on; emit(); },
+    setChat: function (on) { chat = on; idle = performance.now(); emit(); },
+    asleep: function () { return cur.h.p[2] < -0.035 && cur.h.r[1] > 20 * D2R; },
+    neutral: function () { return goTo(INIT, INIT_ANT, 0, 1); },
     setSound: function (on) { sound = on; if (!on) Object.keys(clips).forEach(function (k) { clips[k].pause(); }); },
     chatting: function () { return chat; },
     reset: function () { stop(); cur = { h: INIT, a: INIT_ANT.slice(), b: 0 }; motors = true; chat = true; emit(); },
@@ -137,7 +139,7 @@
     status: function () {
       var s = move ? move.to : cur, d = function (v) { return Math.round(v / D2R) || 0; };
       return { moving: !!move, motors: motors, chat: chat, roll: d(s.h.r[0]), pitch: d(s.h.r[1]), yaw: d(s.h.r[2]),
-        z: Math.round(s.h.p[2] * 1000) || 0, right: d(s.a[0]), left: d(s.a[1]), body: d(s.b) };
+        x: Math.round(s.h.p[0] * 1000) || 0, y: Math.round(s.h.p[1] * 1000) || 0, z: Math.round(s.h.p[2] * 1000) || 0, right: d(s.a[0]), left: d(s.a[1]), body: d(s.b) };
     }
   };
 
@@ -190,12 +192,15 @@
     api.view = function (a, e) { az = a; el = e; };
     var one = new V3(1, 1, 1), zAxis = new V3(0, 0, 1);
     function draw(now) {
-      var s = sample(now), h = s.h, breathe = chat && !move && motors && !calm ? 1 : 0;
-      if (breathe) h = { p: [h.p[0], h.p[1], h.p[2] + 0.0018 * Math.sin(now / 900)], r: [h.r[0] + 0.02 * Math.sin(now / 1700), h.r[1] + 0.02 * Math.sin(now / 1300), h.r[2]] };
+      var s = sample(now), h = s.h, ant = s.a;
+      if (chat && !move && motors && !calm) {       // the conversation app's idle "breathing": 5 mm at 0.1 Hz, antennas 15 degrees at 0.5 Hz
+        var t = (now - idle) / 1000, sway = 15 * D2R * Math.sin(Math.PI * t);
+        h = { p: [h.p[0], h.p[1], h.p[2] + 0.005 * Math.sin(0.2 * Math.PI * t)], r: h.r }; ant = [ant[0] + sway, ant[1] - sway];
+      }
       G.body.rotation.z = s.b;
       G.head.matrix.compose(new V3(h.p[0], h.p[1], h.p[2] + M.z0), quatOf(h.r), one);
       ["right", "left"].forEach(function (n, i) {
-        G[n].matrix.copy(mat4(M.ant[n].T)).multiply(new THREE.Matrix4().makeRotationAxis(new V3().fromArray(M.ant[n].axis), -s.a[i]));   // minus: the CAD joint turns opposite to the physical robot, where [-45, 45] is a V
+        G[n].matrix.copy(mat4(M.ant[n].T)).multiply(new THREE.Matrix4().makeRotationAxis(new V3().fromArray(M.ant[n].axis), -ant[i]));   // minus: the CAD joint turns opposite to the physical robot, where [-45, 45] is a V
       });
       legTargets(h, s.b).forEach(function (B, i) {
         var l = legs[i], t = solve(l, B, l.sign); if (isNaN(t)) t = l.last || 0; l.last = t;
