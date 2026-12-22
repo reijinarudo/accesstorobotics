@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try a Reachy Mini | Finley Robotics Initiative</title>
+<meta name="description" content="Program a practice Reachy Mini robot in your browser. Copy 25 commands into the terminal and watch the robot move. No download and no robot needed.">
+<meta name="theme-color" content="#F2EDE4">
+<meta name="author" content="Dr. Reginald V. Finley Sr.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,30..100;1,9..144,300..600,30..100&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.tr{--code-bg:#1f1d1a;--code-ink:#efe9dd;--chip:#e6dfd2;padding-block:1.25rem 4rem}
+.tr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip-link{position:absolute;left:-999px;top:0;z-index:200;background:var(--ink);color:#fff;padding:.6rem 1rem}
+.skip-link:focus{left:0}
+.tr [hidden]{display:none!important}
+.tr h1{font-size:clamp(1.75rem,1.3rem + 1.6vw,2.4rem);line-height:1.08;margin:.25rem 0 .5rem}
+.tr .tr-lede{max-width:none;color:var(--ink-2)}
+.tr-lab{display:grid;gap:1.5rem;margin-top:1.1rem;scroll-margin-top:90px}
+.tr-lab>*{min-width:0}
+.tr-robot{border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--paper-2)}
+.tr-stage{position:relative;height:clamp(260px,42vh,340px);background:radial-gradient(circle at 50% 38%,#fbf7ef,#ddd3bf)}
+.tr-stage canvas{position:absolute;inset:0;touch-action:pan-y;cursor:grab}
+.tr-stage canvas:active{cursor:grabbing}
+.tr-nogl{padding:2rem;max-width:40ch}
+.tr-tag{position:absolute;z-index:1;bottom:.75rem;left:.75rem;font:500 .78rem var(--ff-mono);background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:.2rem .7rem;pointer-events:none}
+.tr-tools{display:flex;flex-wrap:wrap;gap:.4rem;padding:.5rem .6rem;border-top:1px solid var(--rule)}
+.tr-tools .tr-btn:last-child{margin-left:auto}
+.tr-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem 1rem;padding:.5rem .8rem .6rem;border-top:1px solid var(--rule);margin:0}
+.tr-nums dt{font-size:.8rem;color:var(--mute)}
+.tr-nums dd{font:500 .95rem var(--ff-mono);font-variant-numeric:tabular-nums}
+.tr-btn{font:500 .85rem var(--ff-body);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:.45rem .8rem;min-height:36px;white-space:nowrap}
+.tr-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent-deep)}
+.tr-btn:disabled{opacity:.45;cursor:default}
+.tr-btn--main,.tr-btn.is-ready:not(:disabled){background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+.tr-btn--main:hover:not(:disabled),.tr-btn.is-ready:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:#fff}
+.tr-card{border:1px solid var(--rule);border-radius:10px;background:#fbf8f2;padding:.9rem 1.1rem 1rem;position:relative;overflow:hidden}
+.tr-progress{position:absolute;inset:0 0 auto;height:4px;background:var(--chip)}
+.tr-progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.tr-row1{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.tr-count{font-size:.85rem;color:var(--mute)}
+.tr-done{color:#2f6b3a;font-weight:600;font-size:.9rem;margin-left:.6rem}
+.tr-card h2{font-size:1.45rem;line-height:1.2;letter-spacing:-.01em;margin:.3rem 0 .25rem}
+.tr-card p{max-width:none;margin:0;font-size:1rem}
+.tr-card pre,.tr-list pre{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:.7rem .9rem;margin:0 0 .6rem;font:14px/1.6 var(--ff-mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto}
+.tr-acts,.tr-nav{display:flex;gap:.5rem;flex-wrap:wrap}
+.tr-nav{margin-left:auto;flex-wrap:nowrap}
+.tr-go{margin:.5rem 0 0!important;font-size:.95rem!important;font-weight:600;color:#2f6b3a;text-align:right}
+.tr-missed{margin:.5rem 0 0!important;font-size:.95rem!important}
+.tr-back{background:none;border:0;padding:.1rem .3rem;color:var(--accent-deep);text-decoration:underline;font-weight:600}
+.tr-place{margin:.7rem 0 0!important;font-size:.95rem!important;color:var(--accent-deep)}
+.tr-try{margin:.5rem 0 0!important;padding:.5rem .8rem;background:var(--highlight);border-radius:8px;font-size:.95rem!important}
+.tr-term{border-radius:10px;overflow:hidden;background:var(--code-bg);color:var(--code-ink)}
+.tr-bar{display:flex;align-items:center;gap:.6rem;padding:.5rem .6rem .5rem 1rem;background:#2d2a26;font-size:.88rem;min-height:52px}
+.tr-bar b{font-weight:600;color:#f0b48a}
+.tr-bar span{margin-right:auto}
+.tr-bar .tr-btn{background:#3a352f;color:var(--code-ink);border-color:#6a6258}
+.tr-bar .tr-btn:hover{background:#4a443c;color:#fff}
+.tr-screen{height:300px;overflow:auto;padding:.8rem 1rem;font:14px/1.6 var(--ff-mono);cursor:text}
+.tr-screen div{white-space:pre-wrap;overflow-wrap:anywhere}
+.tr-err{color:#ffab91}.tr-dim{color:#b5ab9b}
+.tr-in{display:flex;align-items:flex-start}
+.tr-in.is-busy{opacity:0}
+.tr-in label{white-space:pre;flex:none}
+.tr-in textarea{flex:1;min-width:0;border:0;padding:0;margin:0;background:none;color:inherit;font:inherit;resize:none;overflow:hidden;outline:none;caret-color:#f0b48a;caret-shape:block}
+.tr-in textarea.is-secret{color:transparent;caret-color:transparent}
+.tr-in textarea.is-secret::selection{color:transparent}
+.tr-term:focus-within{box-shadow:0 0 0 3px var(--accent)}
+.tr-hint{background:#fbf8f2;color:var(--ink);border-top:3px solid var(--accent);padding:.6rem 1rem;margin:0;overflow-wrap:anywhere;max-width:none;font-size:.95rem}
+.tr-finish{border:1px solid #2f6b3a;border-radius:8px;padding:.5rem .8rem;background:#eef3e8;margin-top:.4rem}
+.tr-finish p{max-width:none;font-size:.95rem}
+.tr-below{margin-top:3rem}
+.tr-below>h2{font-size:1.75rem;margin-bottom:.4rem}
+.tr-list{display:grid;gap:2rem;margin-top:1.5rem}
+.tr-group h3{font-size:1.25rem;margin-bottom:.5rem}
+.tr-list ol{list-style:none;border-top:1px solid var(--rule)}
+.tr-list li{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:.8rem;align-items:start;padding:.7rem 0;border-bottom:1px solid var(--rule)}
+.tr-tick{font:500 .85rem/2rem var(--ff-mono);width:2rem;height:2rem;text-align:center;border-radius:50%;background:var(--chip)}
+.is-now .tr-tick{outline:2px solid var(--accent)}
+.is-done .tr-tick{background:#2f6b3a;color:#fff}
+.tr-open{background:none;border:0;padding:.25rem 0;text-align:left;font-weight:600;color:var(--ink)}
+.tr-open:hover{color:var(--accent-deep);text-decoration:underline}
+.tr-list pre{margin:.3rem 0 0;font-size:13px}
+.tr-notes{margin-top:3rem;display:grid;gap:.8rem}
+.tr-notes h2{font-size:1.5rem}
+.tr-notes p{max-width:70ch;margin:0}
+@media (min-width:44rem){
+  .tr-lab{grid-template:"card card" auto "robot term" minmax(360px,1fr) / minmax(0,5fr) minmax(0,6fr);gap:.8rem 1rem;min-height:min(calc(100vh - 88px),800px)}
+  .tr-card{grid-area:card;height:var(--card-h,auto);overflow:auto}
+  .tr-robot{grid-area:robot;display:flex;flex-direction:column}
+  .tr-robot{position:relative}
+  .tr-tools{position:absolute;z-index:2;inset:0 0 auto;border:0;pointer-events:none}
+  .tr-tools .tr-btn{pointer-events:auto;min-height:32px;padding:.25rem .6rem}
+  .tr-stage{flex:1;height:auto;min-height:190px}
+  .tr-term{grid-area:term;display:flex;flex-direction:column;min-height:0;position:relative}
+  .tr-screen{flex:1 1 0;height:auto;min-height:0}
+}
+@media (min-width:60rem){
+  .tr-card pre{max-height:112px}
+  .tr-card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 1.5rem;align-content:start}
+}
+@media (max-width:43.99rem){.tr-robot{position:sticky;top:64px;z-index:5}.tr-stage{height:32vh;min-height:200px}.tr-tools{display:none}.tr-nums{display:none}}
+@media (min-width:44rem) and (min-height:44rem){.tr-next2{display:none}}
+@media (max-width:59.99rem){.tr-do{margin-top:.6rem}}
+.tr-bar .tr-next2{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+@keyframes tr-pulse{50%{box-shadow:0 0 0 7px rgba(184,90,40,.28)}}
+@media (prefers-reduced-motion:no-preference){.tr-btn.is-ready:not(:disabled){animation:tr-pulse 1.3s ease-in-out infinite}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container nav-row">
+    <a class="brand" href="index.html"><span>Finley Robotics</span><span class="brand-mark">A2R</span></a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle menu"><span></span></button>
+    <ul id="primary-nav" class="nav-list">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="mission.html">Mission</a></li>
+      <li><a href="scholarship.html">Scholarship</a></li>
+      <li><a href="talks.html">Talks</a></li>
+      <li><a href="reachy.html">Reachy Mini</a></li>
+      <li><a href="showcase.html">Showcase</a></li>
+      <li><a href="donors.html">Donors</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main" class="tr">
+<div class="container">
+  <span class="kicker kicker--accent">Practice robot</span>
+  <h1>Program a Reachy Mini in your browser</h1>
+  <p class="tr-lede">Copy a command, paste it into the terminal and press Enter. The robot does what you tell it. All 25 commands run on this page, so there is nothing to download.</p>
+
+  <div class="tr-lab" id="tr-lab">
+    <section class="tr-robot" id="tr-robot" aria-label="Practice robot">
+      <div class="tr-stage" id="tr-stage" role="img" aria-label="3D view of a Reachy Mini robot. The numbers below it describe its position.">
+        <span class="tr-tag" id="tr-state"></span>
+        <p class="tr-nogl" id="tr-nogl" hidden>Your browser cannot show the 3D robot. The terminal still works, and the numbers below report each move.</p>
+      </div>
+      <div class="tr-tools">
+        <button type="button" class="tr-btn" id="tr-front">Front</button>
+        <button type="button" class="tr-btn" id="tr-side">Side</button>
+        <button type="button" class="tr-btn" id="tr-angle">Angle</button>
+        <button type="button" class="tr-btn" id="tr-sound" aria-pressed="true">Sound on</button>
+      </div>
+      <dl class="tr-nums">
+        <div><dt>Head tilt (roll)</dt><dd id="tr-n-roll"></dd></div>
+        <div><dt>Head nod (pitch)</dt><dd id="tr-n-pitch"></dd></div>
+        <div><dt>Head turn (yaw)</dt><dd id="tr-n-yaw"></dd></div>
+        <div><dt>Head height (z)</dt><dd id="tr-n-z"></dd></div>
+        <div><dt>Antennas (R, L)</dt><dd id="tr-n-ant"></dd></div>
+        <div><dt>Body turn</dt><dd id="tr-n-body"></dd></div>
+      </dl>
+    </section>
+
+    <section class="tr-card" aria-label="Current command">
+      <div class="tr-progress" aria-hidden="true"><i id="tr-bar"></i></div>
+      <div class="tr-say">
+        <div aria-live="polite"><span class="tr-count" id="tr-count"></span><span class="tr-done" id="tr-done" hidden>Done</span></div>
+        <h2 id="tr-title"></h2>
+        <p id="tr-what"></p>
+        <p class="tr-place" id="tr-place" hidden></p>
+        <p class="tr-try" id="tr-try" hidden><strong>Change it:</strong> <span id="tr-try-text"></span> The up arrow brings your last command back.</p>
+        <div class="tr-finish" id="tr-finish" hidden><p><strong>You finished all 25 commands.</strong> You connected to a robot, moved it, wrote a program and ran it. The <a href="python-basics.html">Python Basics</a> page shows how to connect and move the head on a robot at your desk. If you are in grades 9 to 11, the <a href="scholarship.html">Scholarship</a> page describes the program.</p></div>
+      </div>
+      <div class="tr-do">
+        <pre tabindex="0" aria-label="Command to copy"><code id="tr-code"></code></pre>
+        <div class="tr-acts"><button type="button" class="tr-btn tr-btn--main" id="tr-copy">Copy</button><button type="button" class="tr-btn" id="tr-put">Put it in the terminal for me</button><span class="tr-nav"><button type="button" class="tr-btn" id="tr-prev">Back</button><button type="button" class="tr-btn" id="tr-next">Next</button></span></div>
+        <p class="tr-go" id="tr-go" hidden>That one is done. Click Next to continue.</p>
+        <p class="tr-missed" id="tr-missed" hidden></p>
+      </div>
+    </section>
+
+    <section class="tr-term" id="tr-term" aria-label="Practice terminal">
+      <div class="tr-bar"><span>Listening: <b id="tr-where"></b></span><button type="button" class="tr-btn" id="tr-stop" hidden>Stop (Ctrl+C)</button><button type="button" class="tr-btn is-ready tr-next2" id="tr-next2" hidden>Next</button><button type="button" class="tr-btn" id="tr-reset">Start over</button></div>
+      <div class="tr-screen" id="tr-screen">
+        <div id="tr-out" role="log" aria-live="polite"></div>
+        <form class="tr-in" id="tr-form"><div class="tr-in" id="tr-row" style="flex:1;min-width:0"><label for="tr-in" id="tr-prompt"></label><textarea id="tr-in" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="send"></textarea></div></form>
+      </div>
+      <p class="tr-hint" id="tr-secret" role="status" hidden></p>
+      <p class="tr-hint" id="tr-hint" role="status" hidden></p>
+    </section>
+  </div>
+
+  <section class="tr-below">
+    <h2>All 25 commands</h2>
+    <p>Work through them in order the first time. After that, use any of them in any order.</p>
+    <div class="tr-list" id="tr-list"></div>
+  </section>
+
+  <section class="tr-notes">
+    <h2>How close is this to a real robot?</h2>
+    <p>The commands are similar to the ones used on a real Reachy Mini. Pollen Robotics updates its software, so some commands may change or work a little differently on your robot. The robot's shape, movement limits and motion styles come from Pollen Robotics' published files.</p>
+    <p>The replies are shortened, waiting times are shorter, and the practice Python covers the basics only. A real robot also has a camera, microphones and a voice, which this page leaves out.</p>
+    <p>Everything you type stays in this page and disappears when you close it.</p>
+    <p>3D model and sounds: © Pollen Robotics, <a href="https://github.com/pollen-robotics/reachy_mini">reachy_mini</a>, used under the <a href="assets/js/reachy-model.LICENSE.txt">Apache License 2.0</a>. The model was simplified for the web.</p>
+  </section>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h4>Finley Robotics Initiative</h4>
+        <p>A program dedicated to expanding access to robotics and artificial intelligence for underserved high school students.</p>
+      </div>
+      <div class="footer-col"><h5>The Program</h5> <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="mission.html">Mission</a></li>
+          <li><a href="scholarship.html">Scholarship</a></li>
+          <li><a href="reachy.html">Reachy Mini</a></li>
+          <li><a href="talks.html">Talks</a></li>
+        </ul></div>
+      <div class="footer-col"><h5>Get Involved</h5><ul>
+        <li><a href="scholarship.html">Apply</a></li>
+        <li><a href="donors.html">Donate</a></li>
+        <li><a href="contact.html">Partner with us</a></li>
+        <li><a href="showcase.html">Showcase</a></li>
+      </ul></div>
+      <div class="footer-col"><h5>Resources</h5><ul>
+        <li><a href="python-basics.html">Python Basics</a></li>
+        <li><a href="try-reachy.html">Try a Reachy Mini</a></li>
+        <li><a href="baracter.html">Build a Language Model</a></li>
+        <li><a href="ai-course/index.html">AI-ER Course</a></li>
+      </ul></div>
+      <div class="footer-col"><h5>Legal</h5><ul>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="terms.html">Terms</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-base">
+      <span>© <span data-year>2026</span> Finley Robotics Initiative. All rights reserved.</span>
+      <span>Atlanta, GA · accesstorobotics.org</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/three.min.js"></script>
+<script src="assets/js/reachy-model.js"></script>
+<script src="assets/js/reachy-robot.js"></script>
+<script src="assets/js/reachy-python.js"></script>
+<script src="assets/js/reachy-terminal.js"></script>
+</body>
+</html>

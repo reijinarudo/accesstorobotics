@@ -13,6 +13,7 @@ accesstorobotics/
 ├── mission.html        Mission, theory of change, outcomes
 ├── scholarship.html    Eligibility, requirements, timeline, apply CTA
 ├── reachy.html         Reachy Mini details, parent/counselor section
+├── try-reachy.html     Practice robot: 3D Reachy Mini, simulated terminal, 25 commands
 ├── showcase.html       Scholar projects (empty-state until Spring 2027)
 ├── donors.html         Sponsorship tiers, giving methods, transparency
 ├── contact.html        Contact form (Formspree)
