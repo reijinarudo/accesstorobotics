@@ -50,7 +50,7 @@
 .tr-nav{margin-left:auto;flex-wrap:nowrap}
 .tr-go{margin:.5rem 0 0!important;font-size:.95rem!important;font-weight:600;color:#2f6b3a;text-align:right}
 .tr-missed{margin:.5rem 0 0!important;font-size:.95rem!important}
-.tr-back{background:none;border:0;padding:.1rem 0;margin-right:.6rem;color:var(--accent-deep);text-decoration:underline;font-weight:600}
+.tr-back{background:none;border:0;padding:.1rem .3rem;color:var(--accent-deep);text-decoration:underline;font-weight:600}
 .tr-place{margin:.7rem 0 0!important;font-size:.95rem!important;color:var(--accent-deep)}
 .tr-try{margin:.5rem 0 0!important;padding:.5rem .8rem;background:var(--highlight);border-radius:8px;font-size:.95rem!important}
 .tr-term{border-radius:10px;overflow:hidden;background:var(--code-bg);color:var(--code-ink)}
@@ -70,8 +70,8 @@
 .tr-in textarea.is-secret::selection{color:transparent}
 .tr-term:focus-within{box-shadow:0 0 0 3px var(--accent)}
 .tr-hint{background:#fbf8f2;color:var(--ink);border-top:3px solid var(--accent);padding:.6rem 1rem;margin:0;overflow-wrap:anywhere;max-width:none;font-size:.95rem}
-.tr-finish{border:1px solid #2f6b3a;border-radius:8px;padding:.7rem 1rem;background:#eef3e8;margin-top:.7rem}
-.tr-finish p{max-width:70ch}
+.tr-finish{border:1px solid #2f6b3a;border-radius:8px;padding:.5rem .8rem;background:#eef3e8;margin-top:.4rem}
+.tr-finish p{max-width:none;font-size:.95rem}
 .tr-below{margin-top:3rem}
 .tr-below>h2{font-size:1.75rem;margin-bottom:.4rem}
 .tr-list{display:grid;gap:2rem;margin-top:1.5rem}
@@ -88,16 +88,19 @@
 .tr-notes h2{font-size:1.5rem}
 .tr-notes p{max-width:70ch;margin:0}
 @media (min-width:44rem){
-  .tr-lab{grid-template:"card card" auto "robot term" minmax(340px,1fr) / minmax(0,5fr) minmax(0,6fr);gap:.8rem 1rem;min-height:min(calc(100vh - 88px),800px)}
-  .tr-card{grid-area:card}
+  .tr-lab{grid-template:"card card" auto "robot term" minmax(360px,1fr) / minmax(0,5fr) minmax(0,6fr);gap:.8rem 1rem;min-height:min(calc(100vh - 88px),800px)}
+  .tr-card{grid-area:card;height:var(--card-h,auto);overflow:auto}
   .tr-robot{grid-area:robot;display:flex;flex-direction:column}
+  .tr-robot{position:relative}
+  .tr-tools{position:absolute;z-index:2;inset:0 0 auto;border:0;pointer-events:none}
+  .tr-tools .tr-btn{pointer-events:auto;min-height:32px;padding:.25rem .6rem}
   .tr-stage{flex:1;height:auto;min-height:190px}
   .tr-term{grid-area:term;display:flex;flex-direction:column;min-height:0;position:relative}
   .tr-screen{flex:1 1 0;height:auto;min-height:0}
 }
 @media (min-width:60rem){
-  .tr-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 1.5rem;min-height:12.2rem;align-content:start}
-  .tr-finish{grid-column:1/-1}
+  .tr-card pre{max-height:112px}
+  .tr-card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 1.5rem;align-content:start}
 }
 @media (max-width:43.99rem){.tr-robot{position:sticky;top:64px;z-index:5}.tr-stage{height:32vh;min-height:200px}.tr-tools{display:none}.tr-nums{display:none}}
 @media (min-width:44rem) and (min-height:44rem){.tr-next2{display:none}}
@@ -162,15 +165,15 @@
         <h2 id="tr-title"></h2>
         <p id="tr-what"></p>
         <p class="tr-place" id="tr-place" hidden></p>
-        <p class="tr-missed" id="tr-missed" hidden></p>
+        <p class="tr-try" id="tr-try" hidden><strong>Change it:</strong> <span id="tr-try-text"></span> The up arrow brings your last command back.</p>
+        <div class="tr-finish" id="tr-finish" hidden><p><strong>You finished all 25 commands.</strong> You connected to a robot, moved it, wrote a program and ran it. The <a href="python-basics.html">Python Basics</a> page shows how to connect and move the head on a robot at your desk. If you are in grades 9 to 11, the <a href="scholarship.html">Scholarship</a> page describes the program.</p></div>
       </div>
       <div class="tr-do">
         <pre tabindex="0" aria-label="Command to copy"><code id="tr-code"></code></pre>
         <div class="tr-acts"><button type="button" class="tr-btn tr-btn--main" id="tr-copy">Copy</button><button type="button" class="tr-btn" id="tr-put">Put it in the terminal for me</button><span class="tr-nav"><button type="button" class="tr-btn" id="tr-prev">Back</button><button type="button" class="tr-btn" id="tr-next">Next</button></span></div>
         <p class="tr-go" id="tr-go" hidden>That one is done. Click Next to continue.</p>
-        <p class="tr-try" id="tr-try" hidden><strong>Change it:</strong> <span id="tr-try-text"></span> Press the up arrow in the terminal to bring your last command back.</p>
+        <p class="tr-missed" id="tr-missed" hidden></p>
       </div>
-      <div class="tr-finish" id="tr-finish" hidden><p><strong>You finished all 25 commands.</strong> You connected to a robot, moved it, wrote a program and ran it. The <a href="python-basics.html">Python Basics</a> page shows how to connect and move the head on a robot at your desk. If you are in grades 9 to 11, the <a href="scholarship.html">Scholarship</a> page describes the program.</p></div>
     </section>
 
     <section class="tr-term" id="tr-term" aria-label="Practice terminal">

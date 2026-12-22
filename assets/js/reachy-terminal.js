@@ -14,7 +14,7 @@
     { t: "Ask your computer its name", at: "local", c: "hostname", w: "A practice command. The computer that hears it answers with its own name.", done: function (e) { return e.at === "local" && e.line === "hostname"; } },
     { t: "Open a session with the robot", at: "local", c: "ssh pollen@reachy-mini.local", w: "SSH connects your computer to the small computer inside the robot. “pollen” is the account name and “reachy-mini.local” is the robot's name on the Wi-Fi.", done: function (e) { return e.id === "ssh"; } },
     { t: "Trust this robot", at: "confirm", c: "yes", w: "The first time you connect, your computer asks whether you recognize the robot.", done: function (e) { return e.id === "trust"; } },
-    { t: "Enter the practice password", at: "password", c: "practice", w: "Paste it once and press Enter, even though nothing appears. Terminals hide passwords, so the screen stays blank after you paste. Use this practice password only, and keep your own passwords out of this window.", done: function (e) { return e.id === "login"; } },
+    { t: "Enter the practice password", at: "password", c: "practice", w: "Paste it once and press Enter, even though nothing appears. Terminals hide passwords. Use this practice password only, and keep your own passwords out of this window.", done: function (e) { return e.id === "login"; } },
     ["Get ready to program"],
     { t: "Ask the same question again", at: "robot", c: "hostname", w: "The prompt changed, so the robot is the one listening now. Compare this answer with your first one.", done: function (e) { return e.at === "robot" && e.line === "hostname"; } },
     { t: "Pause the conversation app", at: "robot", c: "curl -s -X POST " + API + "apps/stop-current-app", w: "The robot normally runs an app that lets it talk and look around. Pausing it keeps the app from moving the head while your code does. The answer “null” means nothing is running.", done: function (e) { return e.id === "stop-app"; } },
@@ -38,7 +38,7 @@
     { t: "Read the file back", at: "robot", c: "cat nod_loop.py", w: "“cat” prints a file to the screen. This shows the program you saved in command 21, so you can check it before you run it.", done: function (e) { return e.id === "read"; } },
     { t: "Run your program", at: "robot", c: PY + " nod_loop.py", w: "Python carries out the file from top to bottom.", y: "Go back to command 21, change range(3) to range(5) in the terminal before you press Enter, then run the program again.", done: function (e) { return e.id === "ran" && e.ok; } },
     ["Finish up"],
-    { t: "Restart the conversation app", at: "robot", c: "curl -s -X POST " + API + "apps/start-app/reachy_mini_conversation_app", w: "“starting” in the answer means it worked. The label on the robot's picture changes to “Conversation app running” and its antennas begin to sway. If the robot is asleep, the app wakes it. A real robot would also start listening and talking.", done: function (e) { return e.id === "start-app"; } },
+    { t: "Restart the conversation app", at: "robot", c: "curl -s -X POST " + API + "apps/start-app/reachy_mini_conversation_app", w: "“starting” means it worked. The app wakes the robot if it is asleep, and the antennas begin to sway. A real robot would also start listening and talking.", done: function (e) { return e.id === "start-app"; } },
     { t: "Close the session", at: "robot", c: "exit", w: "This ends your connection to the robot. Your own computer is listening again.", done: function (e) { return e.id === "logout"; } }
   ];
   var LIST = STEPS.filter(function (s) { return !Array.isArray(s); });
@@ -234,10 +234,30 @@
     $("tr-done").hidden = !ok; $("tr-prev").disabled = now === 0; $("tr-next").disabled = now === LIST.length - 1; $("tr-next").classList.toggle("is-ready", ok); $("tr-next").textContent = ok || now === LIST.length - 1 ? "Next" : "Skip";
     $("tr-copy").disabled = $("tr-put").disabled = ok; $("tr-go").hidden = $("tr-next2").hidden = !ok || now === LIST.length - 1;
     var miss = LIST.filter(function (x) { return !done[x.n] && (x.n < s.n || (ok && now === LIST.length - 1)); }), box = $("tr-missed"); box.hidden = !miss.length; box.textContent = "";
-    if (miss.length) { box.append(miss.length === 1 ? "You skipped a command. Go back to: " : "You skipped some commands. Go back to: "); miss.forEach(function (x) { var b = document.createElement("button"); b.type = "button"; b.className = "tr-back"; b.textContent = x.n + ". " + x.t; b.onclick = function () { go(x.n - 1); }; box.append(b, " "); }); }
-    $("tr-bar").style.width = Object.keys(done).length / LIST.length * 100 + "%"; $("tr-finish").hidden = Object.keys(done).length < LIST.length;
+    if (miss.length) {
+      box.append("Go back to skipped: ");
+      miss.slice(0, 6).forEach(function (x) { var b = document.createElement("button"); b.type = "button"; b.className = "tr-back"; b.textContent = x.n; b.title = x.t; b.setAttribute("aria-label", "Go back to command " + x.n + ": " + x.t); b.onclick = function () { go(x.n - 1); }; box.append(b, " "); });
+      if (miss.length > 6) box.append("and " + (miss.length - 6) + " more");
+    }
+    $("tr-bar").style.width = Object.keys(done).length / LIST.length * 100 + "%"; $("tr-finish").hidden = !(now === LIST.length - 1 && Object.keys(done).length === LIST.length); $("tr-what").hidden = !$("tr-finish").hidden;
     document.querySelectorAll("[data-step]").forEach(function (li) { var n = +li.dataset.step; li.classList.toggle("is-done", !!done[n]); li.classList.toggle("is-now", n === s.n); li.querySelector(".tr-tick").textContent = done[n] ? "✓" : n; li.querySelector(".tr-state").textContent = done[n] ? "Completed. " : ""; });
     checkPlace();
+  }
+  /* One card height for all 25 commands, so the robot and terminal below it never change size. */
+  var fitW = 0;
+  function lockCard() {
+    var real = document.querySelector(".tr-card"), c = real.cloneNode(true), q = function (id) { return c.querySelector("#" + id); }, most = 0; fitW = real.offsetWidth;
+    c.style.cssText = "position:absolute;visibility:hidden;height:auto;left:0;top:0;width:" + fitW + "px"; c.setAttribute("aria-hidden", "true"); real.parentNode.appendChild(c);
+    var grow = function () { most = Math.max(most, c.offsetHeight); };
+    q("tr-finish").hidden = true; q("tr-what").hidden = q("tr-go").hidden = q("tr-missed").hidden = q("tr-done").hidden = false;
+    q("tr-missed").textContent = "Go back to skipped: 10 11 12 13 14 15 and 10 more";
+    LIST.forEach(function (x) {
+      q("tr-title").textContent = x.t; q("tr-what").textContent = x.w; q("tr-code").textContent = x.c; q("tr-try-text").textContent = x.y || "";
+      q("tr-try").hidden = !x.y; q("tr-place").hidden = true; grow();
+      q("tr-try").hidden = true; q("tr-place").hidden = false; q("tr-place").textContent = "This one goes to Python. Connect with commands 2 to 4, then start Python with command 7."; grow();
+    });
+    q("tr-place").hidden = q("tr-what").hidden = true; q("tr-finish").hidden = false; grow();
+    c.remove(); real.style.setProperty("--card-h", most + "px");
   }
   function checkPlace() {
     var s = LIST[now], el = $("tr-place"); if (!s || !mode || busy) return;
@@ -308,6 +328,9 @@
     $("tr-n-ant").textContent = s.right + d + ", " + s.left + d; $("tr-n-body").textContent = s.body + d;
     $("tr-state").textContent = !s.motors ? "Motors off" : s.moving ? "Moving" : s.chat ? "Conversation app running" : "Waiting for your code";
   });
+  addEventListener("resize", function () { if (document.querySelector(".tr-card").offsetWidth !== fitW) lockCard(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(lockCard);
+  lockCard();
   buildList(); if (!R.mount($("tr-stage"))) $("tr-nogl").hidden = false;
   start();
   window.ReachyLab = { send: send, steps: LIST, state: function () { return { mode: mode, busy: busy, done: Object.keys(done).length, now: now + 1, text: out.innerText }; } };
