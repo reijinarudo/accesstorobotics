@@ -1,6 +1,6 @@
 # Access to Robotics — Finley Robotics Initiative
 
-Static website for the Finley Robotics Initiative at https://accesstorobotics.org/
+Static website for the Finley Robotics Initiative at https://finleyrobotics.org/
 
 Plain HTML, CSS, and a small amount of vanilla JavaScript. No build step, no framework, no dependencies. Deploys to GitHub Pages or Netlify as-is.
 
@@ -62,13 +62,13 @@ The pages will look fine without the images, but they look better with them.
 1. Replace the entire current repo contents with the files in this folder. **Delete `contact.php` and `contactus.php`** since GitHub Pages does not execute PHP.
 2. Commit and push to the `main` branch.
 3. In repository settings, under "Pages," set Source to "Deploy from a branch" and Branch to `main` / root.
-4. The CNAME file points the deployment to `accesstorobotics.org`. Make sure your DNS A and CNAME records are configured for GitHub Pages (Apex `A` records pointing to 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153, and a `www` CNAME pointing to your `<username>.github.io`).
+4. The CNAME file points the deployment to `finleyrobotics.org`. Make sure your DNS A and CNAME records are configured for GitHub Pages (Apex `A` records pointing to 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153, and a `www` CNAME pointing to your `<username>.github.io`).
 
 ### Netlify (alternative)
 
 1. Drag-drop this folder into a new Netlify site, or connect the GitHub repo.
 2. No build command needed. Publish directory is the project root.
-3. Set the custom domain to `accesstorobotics.org` in site settings.
+3. Set the custom domain to `finleyrobotics.org` in site settings.
 4. If using Netlify Forms instead of Formspree, follow the commented instructions in `contact.html`.
 
 ## Editing content
