@@ -1,6 +1,6 @@
 # AI-Epistemic Resilience — Course Subfolder
 
-A self-contained, static course for the `/ai-course/` subfolder of accesstorobotics.org.
+A self-contained, static course for the `/ai-course/` subfolder of finleyrobotics.org.
 No build step, no dependencies, no platform. Just HTML and one CSS file.
 
 ## File layout
@@ -22,7 +22,7 @@ ai-course/
 ## To deploy
 
 Drop the whole `ai-course/` folder into the root of your site. It will be live at
-`accesstorobotics.org/ai-course/`. The CSS is namespaced (`.aier-*`) so it will not
+`finleyrobotics.org/ai-course/`. The CSS is namespaced (`.aier-*`) so it will not
 collide with your existing `assets/css/style.css`.
 
 ## What is finished vs. what needs you
